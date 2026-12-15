@@ -1,0 +1,28 @@
+{
+  "model_version": "mnv3l-ham7-v0.1",
+  "arch": "mobilenetv3_large_100.ra_in1k",
+  "classes": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "input_size": 192,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "temperature_folded_in": 0.8897123336791992,
+  "output": "temperature-scaled logits; apply softmax",
+  "sha256": "9ec764d4d197012031af5df1247d00c175502af300e7e28c256c4b8911bbe6ef",
+  "training_data": "HAM10000 (dermatoscopic), lesion-level split, see ml/reports/"
+}
