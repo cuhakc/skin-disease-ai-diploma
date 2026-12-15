@@ -1,6 +1,6 @@
 # 07 — UX prototype
 
-**Status:** 5 screens described in text; Figma prototype not yet linked. **Do not invent a Figma URL or user-test results.**
+**Status (December 2026):** the 5 screens are implemented in Flutter (`mobile/lib/screens/`) plus a Profile tab; screenshots of the running app (Flutter web build against the real backend and model) are in `docs/screenshots/`. A separate Figma file was not made: the working app replaced the clickable prototype. **No usability-test results exist yet; none are claimed.**
 
 **Assessment use:** prototype of the user journey (photo → result → specialist recommendation).
 
@@ -12,11 +12,22 @@
 
 ## Prototype link
 
-TODO(Amantay): Figma (or other) URL
+Working prototype = the Flutter app in `mobile/` (run instructions in `mobile/README.md`). Screenshots: `docs/screenshots/` (RU, KK and EN).
+
+## Implementation map
+
+| Screen (this doc) | Flutter file | Requirements | Implemented states |
+|-------------------|--------------|--------------|--------------------|
+| 1 Login / register with consent | `login_screen.dart` | FR-01, FR-08 | empty form; validation errors (e-mail, password ≥ 8); consent not given → "Create account" disabled; server errors (wrong password, e-mail taken, rate limit, no network) in the selected language; privacy notice dialog; language menu |
+| 2 Camera / upload | `capture_screen.dart` | FR-02, FR-03, FR-14 | tips; camera and gallery; preview; "too dark" / "blurry" warning (does not block); > 10 MB blocked; upload in progress; server/network error with message |
+| 3 Result | `result_screen.dart` | FR-04, FR-06, FR-07, FR-12 | disclaimer banner on top; photo; top class with risk chip; low-confidence chip; recommendation card; probability bars for all 7 classes (high-risk marked); "how to read probabilities"; model version |
+| 4 History | `history_screen.dart` (+ result screen as detail) | FR-05, FR-11 | loading; empty; list with thumbnail, date, confidence, high-risk icon; pull to refresh; detail with delete + confirmation; error with retry |
+| 5 AI limitations help | `help_screen.dart` | FR-09, NFR-05 | can / cannot; 4 known limitations (dermatoscopic training data, skin tone, 7 classes only, photo quality); when to seek care urgently; class list from `GET /classes` |
+| Profile (added) | `profile_screen.dart` | FR-08, FR-10, FR-11 | profile; RU/KK/EN switch; sign out; delete account with confirmation |
 
 ## Supported languages
 
-The required UI languages are Russian (RU), Kazakh (KK), and English (EN). All screens below are described in English; translation text and review are TODO(Amantay).
+Russian (RU, default), Kazakh (KK) and English (EN). All strings are in `mobile/lib/l10n/strings.dart`; a test fails if a key is missing in any language. Translations were drafted by the team; **native-speaker review of KK and RU texts is still TODO(Almukhammed)**.
 
 ## Intended screens (from project description)
 
@@ -81,6 +92,13 @@ The required UI languages are Russian (RU), Kazakh (KK), and English (EN). All s
 
 **Elements:** list of supported classes (must match the scope in docs/00-project-proposal.md), known limitations (dataset coverage, skin tones, photo quality), how to interpret probabilities, when to seek urgent care, link to the privacy notice, disclaimer: "Not treatment advice and not a diagnosis."
 
+## Accessibility notes (implemented, not audited)
+
+- Material 3 colour scheme from one seed colour; light and dark themes follow the system setting.
+- Buttons have a minimum height of 48–52 dp; probability bars and the disclaimer have `Semantics` labels for screen readers.
+- Risk is shown by icon + text, not colour alone.
+- No contrast audit has been run: TODO.
+
 ## Prototype review log
 
 | Date | Reviewer | Comments | Actions |
@@ -89,4 +107,4 @@ The required UI languages are Russian (RU), Kazakh (KK), and English (EN). All s
 
 ## Usability evaluation
 
-TODO: method (e.g. heuristic review). No fabricated task-success rates.
+Planned method: (1) heuristic evaluation by the team with Nielsen's 10 heuristics; (2) task-based test with 5 volunteers (adults, consent): register, analyse a test image, find the result in history, delete it; record task success, time and SUS questionnaire. Status: TODO for the January stage. No results are claimed.
