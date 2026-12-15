@@ -1,0 +1,39 @@
+@startuml
+' DIP-20 — deployment view for the readiness demo
+title Deployment — readiness-stage demo environment
+skinparam linetype ortho
+
+node "User phone (Android / iOS)" as phone {
+  artifact "Flutter app\nskin_ai 1.0.0" as app
+  database "Secure storage\n(JWT)" as ks
+}
+
+node "Server / laptop (Docker Engine)" as host {
+  node "container: api\npython:3.12-slim" as api {
+    component "Uvicorn + FastAPI\n(app.main)" as fastapi
+    component "ONNX Runtime\nskin_mnv3.onnx" as ort
+  }
+  node "container: db\npostgres:16-alpine" as pg {
+    database "derma_app" as dbx
+  }
+  folder "volume: uploads\n(/data/uploads)" as vol
+  folder "volume: pgdata" as pgvol
+}
+
+cloud "Reverse proxy with TLS\n(planned for public deployment)" as proxy
+
+app --> proxy : HTTPS (planned)
+proxy --> fastapi : HTTP :8000
+app ..> fastapi : HTTP :8000 (local demo, LAN)
+fastapi --> dbx : TCP 5432 (psycopg)
+fastapi --> vol : read/write JPEG
+fastapi --> ort : in-process call
+dbx --> pgvol
+app --> ks
+
+note bottom of host
+  docker compose up --build (repository root).
+  Secrets come from .env (never committed).
+  Hosting location for personal data: TODO, see docs/06.
+end note
+@enduml

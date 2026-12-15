@@ -1,0 +1,24 @@
+@startuml
+' DIP-20 — lifecycle of one analysis request / record
+title State — diagnosis record lifecycle
+[*] --> Received : POST /diagnoses
+Received --> Rejected : 401 / 413 / 415 / 422 / 429
+Received --> Validated : JPEG/PNG decoded,\nmetadata stripped
+Validated --> Unavailable : no model loaded (503)
+Validated --> Classified : model returns probabilities
+Classified --> Stored : file saved + row committed
+Classified --> Rejected : DB error\n(file removed)
+Stored --> Stored : GET by owner (200)\nGET by other user (404)
+Stored --> Deleted : DELETE /diagnoses/{id}\nor DELETE /users/me
+Deleted --> [*]
+Rejected --> [*]
+Unavailable --> [*]
+note right of Stored
+  low_confidence = top probability < 0.5
+  (draft threshold, config/classes.json)
+end note
+note right of Deleted
+  Row and image file removed immediately
+  (hard delete). Backups/retention: TODO.
+end note
+@enduml

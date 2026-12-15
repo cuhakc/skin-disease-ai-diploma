@@ -1,9 +1,9 @@
 @startuml
-' DIP-5 — draft relational data model
+' DIP-5 (draft) -> DIP-14 (implemented) relational data model
 hide circle
 skinparam linetype ortho
 
-title Backend ER diagram — draft
+title Backend ER diagram (implemented, Alembic revision 0001)
 
 entity "users" as users {
   * id : UUID <<PK>>
@@ -55,6 +55,13 @@ users ||--o{ diagnosis_records : owns
 disease_classes |o--o{ diagnosis_records : classifies
 
 note right of disease_classes
-  TODO: class taxonomy to be agreed with AI module owner and supervisor
+  7 HAM10000 classes seeded from config/classes.json
+  (akiec, bcc, bkl, df, mel, nv, vasc); risk_level high|low
+end note
+
+note right of diagnosis_records
+  probabilities: JSONB in PostgreSQL, JSON in SQLite.
+  ON DELETE CASCADE from users (account deletion, FR-11).
+  deleted_at reserved; deletion is currently hard delete.
 end note
 @enduml

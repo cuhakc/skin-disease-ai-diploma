@@ -1,0 +1,89 @@
+@startuml
+' DIP-20 — backend domain and service classes
+title Class diagram — backend (app/)
+skinparam classAttributeIconSize 0
+hide empty members
+
+package models <<Database>> {
+  class User {
+    id: UUID
+    email: str <<unique>>
+    password_hash: str
+    display_name: str
+    is_active: bool
+    created_at: datetime
+  }
+  class Consent {
+    id: UUID
+    consent_type: str
+    policy_version: str
+    granted_at: datetime
+    revoked_at: datetime?
+  }
+  class DiseaseClass {
+    id: int
+    code: str <<unique>>
+    name_en / name_ru / name_kk: str
+    risk_level: high|low
+    recommendation_text: str
+  }
+  class DiagnosisRecord {
+    id: UUID
+    image_path: str
+    confidence: float
+    probabilities: JSON
+    model_version: str
+    status: str
+    created_at: datetime
+    deleted_at: datetime?
+  }
+}
+User "1" *-- "0..*" Consent
+User "1" *-- "0..*" DiagnosisRecord
+DiagnosisRecord "0..*" --> "0..1" DiseaseClass : predicted_class
+
+package inference {
+  interface InferenceEngine {
+    model_version: str
+    predict(image): Prediction
+  }
+  class Prediction <<dataclass>> {
+    probabilities: dict[str, float]
+    model_version: str
+    top(): (code, p)
+  }
+  class OnnxEngine {
+    classes, input_size, mean, std
+    preprocess(image): ndarray
+  }
+  class MockEngine <<tests only>>
+  InferenceEngine <|.. OnnxEngine
+  InferenceEngine <|.. MockEngine
+  InferenceEngine ..> Prediction
+}
+
+class Catalogue {
+  classes, codes
+  low_confidence_threshold
+  disclaimer(lang)
+  recommendation(risk, lang)
+  sync(db)
+}
+class ImageStorage {
+  save(bytes): name
+  path(name)
+  delete(name)
+}
+class RateLimiter {
+  check(key, limit, window)
+}
+class "services" as Services <<module>> {
+  create_diagnosis(...)
+  get_owned(db, user, id)
+  to_out(record, catalogue, lang)
+}
+Services ..> InferenceEngine
+Services ..> ImageStorage
+Services ..> Catalogue
+Services ..> DiagnosisRecord
+@enduml

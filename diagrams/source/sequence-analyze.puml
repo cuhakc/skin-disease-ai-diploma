@@ -1,0 +1,54 @@
+@startuml
+' DIP-20 — key and risky scenario: photo analysis (FR-02..FR-07)
+title Sequence — submit a photo for preliminary analysis
+autonumber
+actor "App user" as U
+participant "Flutter app\n(CaptureScreen)" as M
+participant "FastAPI\nPOST /diagnoses" as API
+participant "Rate limiter" as RL
+participant "Image validation\n(images.py)" as IV
+participant "Diagnosis service" as S
+participant "OnnxEngine" as E
+database "PostgreSQL" as DB
+collections "Image storage\n(/data/uploads)" as FS
+
+U -> M : take / pick photo
+M -> M : local check: size <= 10 MB,\nbrightness, blur (warning only)
+U -> M : "Analyze photo"
+M -> API : multipart image + Bearer JWT\n+ Accept-Language
+API -> API : verify JWT (401 if invalid/expired)
+API -> RL : check(upload, client IP)
+alt limit exceeded
+  RL --> API : 429 rate_limited (+Retry-After)
+  API --> M : 429
+end
+API -> IV : declared type JPEG/PNG?
+alt other type
+  IV --> API : 415 unsupported_media_type
+end
+API -> API : read in chunks, stop at 10,000,000 bytes
+alt over limit
+  API --> M : 413 payload_too_large
+end
+API -> S : create_diagnosis(bytes)
+S -> IV : decode, verify real format,\nEXIF transpose, strip metadata
+alt not decodable / too small
+  IV --> M : 422 invalid_image
+end
+alt model not loaded
+  S --> M : 503 inference_unavailable
+end
+S -> E : predict(RGB image)
+E -> E : resize 192x192, normalise,\nONNX Runtime, softmax
+E --> S : probabilities{7 classes}, model_version
+S -> FS : save clean JPEG (random name)
+S -> DB : INSERT diagnosis_records
+alt DB error
+  S -> FS : delete saved file (rollback)
+  S --> API : 500
+end
+S --> API : record
+API -> API : to_out(): low_confidence = top < 0.5,\nrecommendation by risk level,\ndisclaimer in requested language
+API --> M : 201 Diagnosis JSON
+M -> U : ResultScreen: top class, bars,\nrecommendation, disclaimer
+@enduml

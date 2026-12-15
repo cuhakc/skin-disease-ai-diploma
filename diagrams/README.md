@@ -7,8 +7,13 @@ Editable PlantUML sources are in source/. Exported PNG and SVG files belong in e
 - source/system-context.puml
 - source/use-case.puml
 - source/component.puml
+- source/deployment.puml
+- source/sequence-analyze.puml, source/sequence-auth.puml
+- source/class-backend.puml, source/er-diagram.puml
+- source/state-diagnosis.puml
+- source/activity-ml-pipeline.puml
 
-These are draft diagrams based on the stated project scope. They do not settle technology, storage, or model-deployment choices.
+The diagrams describe the system implemented in the readiness stage (December 2026); see docs/06-architecture.md for the purpose of each diagram.
 
 ## Export
 
