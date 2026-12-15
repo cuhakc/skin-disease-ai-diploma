@@ -8,7 +8,6 @@ from PIL import Image
 from app.config import Settings
 from app.main import create_app
 
-
 # Set TEST_DATABASE_URL=postgresql+psycopg://user:pass@host/db to run the same suite on PostgreSQL.
 PG_URL = os.environ.get("TEST_DATABASE_URL")
 
