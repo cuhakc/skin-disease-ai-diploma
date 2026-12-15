@@ -59,5 +59,6 @@ class DiagnosisOut(BaseModel):
     probabilities: dict[str, float]
     model_version: str
     low_confidence: bool
+    high_risk_probability: float = Field(ge=0, le=1)
     recommendation: str
     disclaimer: str

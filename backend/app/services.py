@@ -54,9 +54,19 @@ def get_owned(db: Session, user: User, record_id: uuid.UUID) -> DiagnosisRecord:
 
 
 def to_out(record: DiagnosisRecord, catalogue: Catalogue, lang: str) -> DiagnosisOut:
+    """Build the API response.
+
+    Recommendation priority (config/classes.json, ml/reports/referral_threshold.json):
+    1. sum of high-risk probabilities >= referral threshold -> "high" wording (referral rule);
+    2. top probability < low-confidence threshold -> "low_confidence" wording;
+    3. otherwise wording for the risk level of the predicted class.
+    """
     low_conf = record.confidence < catalogue.low_confidence_threshold
+    high_risk_p = sum(record.probabilities.get(c, 0.0) for c in catalogue.high_risk_codes)
     cls = record.predicted_class
-    if low_conf or cls is None:
+    if high_risk_p >= catalogue.high_risk_referral_threshold:
+        recommendation = catalogue.recommendation("high", lang)
+    elif low_conf or cls is None:
         recommendation = catalogue.recommendation("low_confidence", lang)
     else:
         recommendation = catalogue.recommendation(cls.risk_level, lang)
@@ -72,6 +82,7 @@ def to_out(record: DiagnosisRecord, catalogue: Catalogue, lang: str) -> Diagnosi
         probabilities=record.probabilities,
         model_version=record.model_version,
         low_confidence=low_conf,
+        high_risk_probability=round(min(high_risk_p, 1.0), 6),
         recommendation=recommendation,
         disclaimer=catalogue.disclaimer(lang),
     )

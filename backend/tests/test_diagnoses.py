@@ -151,17 +151,45 @@ def test_inference_unavailable_503(client, app):
 
 
 def test_low_confidence_gives_stronger_recommendation(client, app):
-    from app.inference.base import Prediction
-
-    class Flat:
-        model_version = "mock-flat"
-
-        def predict(self, image):
-            codes = app.state.catalogue.codes
-            return Prediction({c: 1 / len(codes) for c in codes}, self.model_version)
-
-    app.state.engine = Flat()
+    """Top probability 0.45 < 0.5 and high-risk sum 0.10 < referral threshold."""
+    _fixed_engine(app, {
+        "akiec": 0.0, "bcc": 0.05, "bkl": 0.35, "df": 0.05, "mel": 0.05, "nv": 0.45, "vasc": 0.05
+    })
     h = auth_headers(client)
     body = upload(client, h).json()
     assert body["low_confidence"] is True
     assert "not confident" in body["recommendation"]
+
+def _fixed_engine(app, probs):
+    from app.inference.base import Prediction
+
+    class Fixed:
+        model_version = "mock-fixed"
+
+        def predict(self, image):
+            return Prediction(dict(probs), self.model_version)
+
+    app.state.engine = Fixed()
+
+
+def test_referral_rule_overrides_benign_top_class(client, app):
+    """Top class nv (0.60, benign) but mel+bcc = 0.38 >= 0.35 -> high-risk recommendation."""
+    _fixed_engine(app, {
+        "akiec": 0.0, "bcc": 0.08, "bkl": 0.01, "df": 0.0, "mel": 0.30, "nv": 0.60, "vasc": 0.01
+    })
+    h = auth_headers(client)
+    body = upload(client, h).json()
+    assert body["predicted_class"]["code"] == "nv"
+    assert body["low_confidence"] is False
+    assert abs(body["high_risk_probability"] - 0.38) < 1e-6
+    assert body["recommendation"] == app.state.catalogue.recommendation("high", "en")
+
+
+def test_benign_result_below_referral_threshold(client, app):
+    _fixed_engine(app, {
+        "akiec": 0.0, "bcc": 0.05, "bkl": 0.05, "df": 0.0, "mel": 0.10, "nv": 0.80, "vasc": 0.0
+    })
+    h = auth_headers(client)
+    body = upload(client, h).json()
+    assert body["recommendation"] == app.state.catalogue.recommendation("low", "en")
+    assert abs(body["high_risk_probability"] - 0.15) < 1e-6
