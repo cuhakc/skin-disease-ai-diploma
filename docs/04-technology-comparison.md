@@ -1,6 +1,6 @@
 # 04 — Technology comparison
 
-**Status:** all five decisions scored. Decisions 1 and 5: Arman, 24 October 2026; Decisions 2–3: Sultan, December 2026; Decision 4: pending (Almukhammed). Other choices are locked for implementation; supervisor review pending.
+**Status:** all five decisions scored. Decisions 1 and 5: Arman, 24 October 2026; Decisions 2–3: Sultan, December 2026; Decision 4: Almukhammed (comparison 24 October 2026, scoring December 2026). Choices are locked for implementation; supervisor review pending.
 
 **Assessment use:** show alternatives, criteria, weighted scoring, and justification tied to requirement IDs (`docs/05-requirements-specification.md`).
 
@@ -79,14 +79,28 @@ Rationale:
 
 **Requirement IDs:** FR-02, FR-08.
 
-| Criterion | Weight | Alt A: Flutter (proposed default) | Alt B: React Native | Alt C: native Kotlin + Swift |
-|-----------|--------|-----------------------------------|---------------------|------------------------------|
-| TODO: one codebase | | | | |
-| TODO: camera/gallery APIs | | | | |
-| TODO: team skill | | | | |
-| **Weighted total** | 1.00 | | | |
+**Decision:** which framework to use for the Android/iOS client that captures a photo, sends it to the backend and shows the result. First comparison by Almukhammed (24 October 2026, commit `7216736`); scored in December 2026.
 
-**Justification:** TODO(Amantai): pending scoring.
+| Criterion | Flutter | React Native | Kotlin (native Android) |
+|---|---|---|---|
+| Cross-platform (Android + iOS) | Yes, one codebase | Yes, one codebase | Android only |
+| Camera and gallery | Official plugin `image_picker` | Community and Expo libraries | Native APIs |
+| REST API integration | `http` package | fetch / axios | Retrofit and similar |
+| Development speed for a small team | High | High | Lower: a second app is needed for iOS |
+| On-device inference later | TFLite/ONNX plugins exist (not yet evaluated) | ONNX Runtime React Native exists (not yet evaluated) | Native TFLite support |
+
+**Scoring** (scale 1–5):
+
+| Criterion | Weight | Flutter | React Native | Kotlin |
+|-----------|--------|---------|--------------|--------|
+| One codebase for Android and iOS | 0.30 | 5 | 5 | 1 |
+| Camera / gallery support | 0.20 | 5 | 4 | 5 |
+| Development speed and UI toolkit (Material 3, RU/KK/EN text) | 0.25 | 5 | 4 | 3 |
+| Team experience | 0.15 | 3 | 3 | 2 |
+| Path to on-device inference (Decision 5) | 0.10 | 4 | 4 | 5 |
+| **Weighted total** | 1.00 | **4.60** | **4.15** | **2.85** |
+
+**Conclusion:** Flutter (4.60), as implemented in `mobile/`. Reason: a single codebase for both platforms with official camera/gallery support. **Limitations:** the comparison is based on official documentation; no benchmarks were run. **Locked: Flutter.**
 
 ## Decision 5 — Model deployment (server vs on-device)
 
@@ -119,5 +133,5 @@ Rationale for scores:
 | Model architecture | MobileNetV3-Large, ImageNet-pretrained, fine-tuned (Alt A); measured against the frozen-feature baseline in `ml/reports/` | December 2026 | Team; supervisor review pending |
 | Backend framework | FastAPI | December 2026 | Team; supervisor review pending |
 | Database | PostgreSQL 16 (SQLite for tests/local demo) | December 2026 | Team; supervisor review pending |
-| Mobile framework | TODO(Almukhammed): pending scoring | | |
+| Mobile framework | Flutter | December 2026 | Team; supervisor review pending |
 | Deployment | Server-side ONNX inference now; hybrid (on-device by default) remains the target, see Decision 5 | December 2026 | Team; supervisor review pending |
