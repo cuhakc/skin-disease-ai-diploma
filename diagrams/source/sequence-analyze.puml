@@ -48,7 +48,7 @@ alt DB error
   S --> API : 500
 end
 S --> API : record
-API -> API : to_out(): low_confidence = top < 0.5,\nrecommendation by risk level,\ndisclaimer in requested language
+API -> API : to_out(): high_risk_probability = P(mel)+P(bcc)+P(akiec);\nrecommendation: high-risk wording if >= 0.35,\nelse low-confidence wording if top < 0.5,\nelse by risk level of top class;\ndisclaimer in requested language
 API --> M : 201 Diagnosis JSON
 M -> U : ResultScreen: top class, bars,\nrecommendation, disclaimer
 @enduml

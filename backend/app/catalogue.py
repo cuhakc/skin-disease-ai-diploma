@@ -32,6 +32,14 @@ class Catalogue:
     def low_confidence_threshold(self) -> float:
         return float(self.raw["low_confidence_threshold"])
 
+    @property
+    def high_risk_referral_threshold(self) -> float:
+        return float(self.raw["high_risk_referral_threshold"])
+
+    @property
+    def high_risk_codes(self) -> list[str]:
+        return [c["code"] for c in self.classes if c["risk_level"] == "high"]
+
     def disclaimer(self, lang: str) -> str:
         return self.raw["disclaimer"][lang]
 
