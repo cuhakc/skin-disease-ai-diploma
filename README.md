@@ -54,7 +54,7 @@ curl http://localhost:8000/health        # {"status":"ok","inference":"ready",..
 cd mobile && flutter pub get && flutter run
 ```
 
-No Docker? See `docs/deployment.md` (Option A: SQLite, one command each).
+No Docker? On Windows just double-click **`run_demo.bat`**, or open the folder in VS Code and press **F5 → Backend + App (Chrome)**. Details: `docs/deployment.md`.
 
 ## Tests
 

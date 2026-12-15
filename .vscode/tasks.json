@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "backend: prepare",
+      "detail": "Create backend/.venv on first run, install requirements, apply migrations (SQLite demo.db)",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": { "DATABASE_URL": "sqlite:///./demo.db" },
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"] }
+      },
+      "command": "if (-not (Test-Path .venv\\Scripts\\python.exe)) { python -m venv .venv }; .venv\\Scripts\\python.exe -m pip install --disable-pip-version-check -q -r requirements-dev.txt; .venv\\Scripts\\alembic.exe upgrade head",
+      "problemMatcher": []
+    },
+    {
+      "label": "backend: tests",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"] }
+      },
+      "command": ".venv\\Scripts\\python.exe -m pytest --cov=app",
+      "dependsOn": "backend: prepare",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "mobile: tests",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/mobile" },
+      "command": "flutter test",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

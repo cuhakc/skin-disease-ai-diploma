@@ -1,0 +1,45 @@
+{
+  // F5 in VS Code: pick "Backend + App (Chrome)". Extensions: Python, Flutter.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+      "env": {
+        "DATABASE_URL": "sqlite:///./demo.db",
+        "CORS_ORIGINS": "http://localhost:8080",
+        "SECRET_KEY": "local-vscode-demo-secret-change-me-0123456789"
+      },
+      "preLaunchTask": "backend: prepare",
+      "justMyCode": true
+    },
+    {
+      "name": "App (Chrome)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/mobile",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": ["--web-port", "8080", "--dart-define=API_BASE_URL=http://localhost:8000"]
+    },
+    {
+      "name": "App (Android emulator)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/mobile",
+      "program": "lib/main.dart"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend + App (Chrome)",
+      "configurations": ["Backend (FastAPI)", "App (Chrome)"],
+      "stopAll": true
+    }
+  ]
+}

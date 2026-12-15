@@ -13,6 +13,11 @@ Three ways to run the system, from simplest to production-like. Commands are run
 
 The trained model (`ml/models/skin_mnv3.onnx` + `skin_mnv3.json`) is in the repository (≈17 MB). To rebuild it, see `ml/README.md`.
 
+## Quickest start on Windows
+
+- **Double-click `run_demo.bat`** in the repository root. It creates `backend/.venv`, installs packages, applies migrations to a local SQLite `demo.db`, starts the API in a second window and opens the app in Chrome (http://localhost:8080). Needs Python 3.12+ and Flutter 3.50+ in PATH.
+- **VS Code:** open the repository folder, install the recommended extensions (Python, Flutter), press **F5** and choose **Backend + App (Chrome)** (`.vscode/launch.json`). Tests: *Terminal → Run Task → backend: tests / mobile: tests*.
+
 ## Option A — local backend without Docker (SQLite)
 
 ```bash
