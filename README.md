@@ -12,7 +12,7 @@ A person photographs a skin area in the mobile app; the system returns a **preli
 | Member | Responsibility | YouTrack | GitHub / Git e-mail |
 |--------|----------------|----------|---------------------|
 | **Sultan Agibaev** | Backend: architecture, REST API, database, security, deployment; YouTrack admin | `admin` | `cuhakc` / agibaevboysultan@gmail.com |
-| **Arman Myrzakeldy Uly** | AI module: data, model training and evaluation, ONNX export | `thefraze2007` | thefraze2007@gmail.com |
+| **Arman Myrzakeldy Uly** | AI module: data, model training and evaluation, ONNX export | `thefraze2007` | `arman381` / thefraze2007@gmail.com |
 | **Almukhammed** | Mobile app: UX, Flutter screens, RU/KK/EN localisation, API integration | `240733` | `almukhammed77` / amantaialmukhammed@gmail.com |
 | Supervisor: **Akerke Akanova** | Scientific and organisational supervision | | |
 

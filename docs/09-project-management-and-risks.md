@@ -19,7 +19,7 @@ Use task-based feature branches in the form DIP-<number>-<short-slug>, merged in
 | Team member | Role | YouTrack login | Git author e-mail |
 |-------------|------|----------------|-------------------|
 | Sultan Agibaev | Backend, DevOps, YouTrack hygiene | `admin` | agibaevboysultan@gmail.com (GitHub `cuhakc`) |
-| Arman Myrzakeldy Uly | AI / ML module | `thefraze2007` | thefraze2007@gmail.com |
+| Arman Myrzakeldy Uly | AI / ML module | `thefraze2007` | thefraze2007@gmail.com (GitHub `arman381`) |
 | Almukhammed | Mobile app, UX | `240733` | amantaialmukhammed@gmail.com (GitHub `almukhammed77`) |
 
 AI assistance used for code and documents in the readiness stage is disclosed in `docs/11-ai-usage.md`.
