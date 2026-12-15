@@ -1,0 +1,155 @@
+Issue Id,Summary,Description,Assignee,Priority,Due Date,State,Type,Tags
+DIP-14,"Backend: FastAPI project, config, ORM models, Alembic migration","**Result:** Runnable FastAPI app with SQLAlchemy models matching the ER diagram and an initial Alembic migration for PostgreSQL 16.
+
+**Definition of done:** `alembic upgrade head` succeeds on PostgreSQL 16; `alembic check` reports no drift; app starts.
+
+**Evidence:** branch DIP-14-backend-core; backend/app/{config,db,models,schemas}.py; backend/alembic/
+
+**Owner:** Sultan",admin,Critical,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-15,"Backend: registration with consent, login (Argon2id + JWT), profile, account deletion","**Result:** FR-01, FR-10, FR-11 endpoints.
+
+**Definition of done:** 422 without consent, 409 duplicate, 401 wrong password/expired token, 204 on delete; tests green.
+
+**Evidence:** branch DIP-15-auth; backend/app/routers/{auth,users}.py; backend/tests/test_auth.py
+
+**Owner:** Sultan",admin,Critical,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-16,"Backend: image validation, EXIF stripping, storage, inference adapter, diagnoses and classes endpoints","**Result:** FR-02..FR-07, FR-09, FR-12, FR-13 endpoints using the InferenceEngine interface.
+
+**Definition of done:** 413/415/422/503 paths tested; EXIF removed; foreign record 404; probabilities sum to 1.
+
+**Evidence:** branch DIP-16-diagnoses-api; backend/app/{images,storage,services,catalogue}.py, inference/, routers/
+
+**Owner:** Sultan",admin,Critical,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-17,Backend: security hardening and Docker Compose deployment,"**Result:** Rate limiting, security headers, CORS, non-root Docker image, docker-compose.yml, deployment guide.
+
+**Definition of done:** 429 with Retry-After tested; `docker compose up --build` documented step by step.
+
+**Evidence:** branch DIP-17-security-deploy; backend/app/rate_limit.py, backend/Dockerfile, docker-compose.yml, docs/deployment.md
+
+**Owner:** Sultan",admin,Major,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-18,"Backend: automated tests on SQLite and PostgreSQL, coverage report","**Result:** 37 API/unit tests; same suite runs on PostgreSQL via TEST_DATABASE_URL.
+
+**Definition of done:** All tests pass on both databases; statement coverage >= 80%; ruff clean.
+
+**Evidence:** branch DIP-18-backend-tests; backend/tests/; docs/08 test report
+
+**Owner:** Sultan",admin,Major,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-19,"Docs: technology decisions 2-3, architecture v1.0, new UML diagrams, OpenAPI v0.2.0","**Result:** Scored decisions, sequence/deployment/class/state diagrams, updated component/context, OpenAPI v0.2.0.
+
+**Definition of done:** Weights sum to 1.0; PNG/SVG exported; OpenAPI validates.
+
+**Evidence:** branch DIP-19-architecture-docs; docs/04, docs/06, diagrams/, docs/api/
+
+**Owner:** Sultan",admin,Major,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-20,Measure server-side analysis latency (NFR-01),"**Result:** Latency script and recorded median/p95 with conditions.
+
+**Definition of done:** Result recorded in docs/12 with model version, host, image sizes.
+
+**Evidence:** backend/scripts/measure_latency.py; docs/12-readiness-report.md
+
+**Owner:** Sultan",admin,Normal,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-21,"ML: HAM10000 preparation, class taxonomy, lesion-level split","**Result:** De-duplicated dataset, 7-class taxonomy in config/classes.json, committed lesion-level split.
+
+**Definition of done:** No lesion in two subsets (asserted); split CSVs committed; counts documented.
+
+**Evidence:** branch DIP-21-ml-data; ml/skinai/{prepare_ham10000,split,config}.py; ml/splits/; config/classes.json
+
+**Owner:** Arman",thefraze2007,Critical,2026-12-15,Done,Task,"readiness-stage,ml"
+DIP-22,ML: frozen-feature baseline with full metrics,"**Result:** Logistic regression on frozen MobileNetV3 features; test metrics with bootstrap CI.
+
+**Definition of done:** C chosen on validation; test used once; report JSON with commit, seed, split.
+
+**Evidence:** branch DIP-22-ml-baseline; ml/skinai/{baseline,metrics}.py; ml/reports/baseline_test_metrics.json
+
+**Owner:** Arman",thefraze2007,Major,2026-12-15,Done,Task,"readiness-stage,ml"
+DIP-23,"ML: fine-tune MobileNetV3-Large, calibration, test evaluation","**Result:** Fine-tuned model selected on validation, temperature-scaled, evaluated once on test.
+
+**Definition of done:** Report with per-class P/R/F1/specificity/AUROC, confusion matrix, ECE, high-risk recall + 95% CI; comparison with baseline.
+
+**Evidence:** branch DIP-23-ml-finetune; ml/skinai/train.py; ml/reports/finetune_test_metrics.json, ml/reports/REPORT.md
+
+**Owner:** Arman",thefraze2007,Critical,2026-12-15,Done,Task,"readiness-stage,ml"
+DIP-24,"ML: ONNX export, parity check, model card, backend integration","**Result:** skin_mnv3.onnx + metadata used by the backend OnnxEngine.
+
+**Definition of done:** Max probability difference ONNX vs PyTorch < 1e-3 on test images; latency recorded; backend starts with the model.
+
+**Evidence:** branch DIP-24-ml-export; ml/skinai/export.py; ml/models/; ml/reports/export_report.json
+
+**Owner:** Arman",thefraze2007,Critical,2026-12-15,Done,Task,"readiness-stage,ml"
+DIP-25,ML: evaluate on smartphone/clinical photos and by skin tone (Fitzpatrick 17k / DDI),"**Result:** Separate evaluation of the model on non-dermatoscopic images and Fitzpatrick groups (docs/08).
+
+**Definition of done:** Metrics reported separately from HAM10000; limitations stated; no claims beyond the sample.
+
+**Evidence:** to be added: ml/reports/
+
+**Owner:** Arman",thefraze2007,Major,2027-01-20,Open,Task,"readiness-stage,ml"
+DIP-26,"Mobile: Flutter project, API client, session, login/register with consent","**Result:** Flutter app with secure token storage and Screen 1.
+
+**Definition of done:** Create-account disabled until consent; server errors shown in RU/KK/EN; widget tests green.
+
+**Evidence:** branch DIP-26-mobile-auth; mobile/lib/{api,state}/, login_screen.dart
+
+**Owner:** Almukhammed",240733,Critical,2026-12-15,Done,Task,"readiness-stage,mobile"
+DIP-27,"Mobile: capture/upload with photo-quality check, result screen","**Result:** Screens 2 and 3 with disclaimer, recommendation, probability bars, low-confidence state.
+
+**Definition of done:** Upload works against the backend; > 10 MB blocked; dark/blurry warning; widget tests green.
+
+**Evidence:** branch DIP-27-mobile-capture-result; capture_screen.dart, result_screen.dart, util/photo_quality.dart
+
+**Owner:** Almukhammed",240733,Critical,2026-12-15,Done,Task,"readiness-stage,mobile"
+DIP-28,"Mobile: history with detail and delete, AI-limitations help, profile","**Result:** Screens 4, 5 and Profile (language, sign-out, account deletion).
+
+**Definition of done:** Delete with confirmation removes the record; account deletion signs out; widget tests green.
+
+**Evidence:** branch DIP-28-mobile-history-help; history_screen.dart, help_screen.dart, profile_screen.dart
+
+**Owner:** Almukhammed",240733,Major,2026-12-15,Done,Task,"readiness-stage,mobile"
+DIP-29,Mobile: RU/KK/EN localisation and tests,"**Result:** All UI strings in 3 languages, language persisted.
+
+**Definition of done:** Key-parity test passes; language switch tested; flutter analyze clean.
+
+**Evidence:** branch DIP-29-mobile-l10n-tests; mobile/lib/l10n/strings.dart; mobile/test/
+
+**Owner:** Almukhammed",240733,Major,2026-12-15,Done,Task,"readiness-stage,mobile"
+DIP-30,"Docs: mobile framework scoring, UX document update, screenshots","**Result:** Decision 4 scored; docs/07 implementation map; screenshots of all screens.
+
+**Definition of done:** Weights sum to 1.0; screenshots from the running app in RU/KK/EN.
+
+**Evidence:** branch DIP-30-ux-docs; docs/04, docs/07, docs/screenshots/
+
+**Owner:** Almukhammed",240733,Normal,2026-12-15,Done,Task,"readiness-stage,mobile"
+DIP-31,Native-speaker review of KK/RU texts and usability test with 5 users,"**Result:** Reviewed translations; heuristic evaluation; task-based test with SUS.
+
+**Definition of done:** Review log filled in docs/07; results reported honestly with n and limitations.
+
+**Evidence:** to be added: docs/07
+
+**Owner:** Almukhammed",240733,Major,2027-01-15,Open,Task,"readiness-stage,mobile"
+DIP-32,"Readiness report, README, AI-usage disclosure, release v0.2.0","**Result:** docs/12 readiness report mapped to guideline Table 4.1; README with run/test instructions; docs/11 AI usage; tag v0.2.0-readiness.
+
+**Definition of done:** Every readiness item links to evidence; tag pushed.
+
+**Evidence:** branch DIP-32-readiness-docs; README.md, docs/11, docs/12, CHANGELOG.md
+
+**Owner:** Sultan",admin,Critical,2026-12-15,Done,Task,"readiness-stage,backend"
+DIP-33,Send readiness materials to supervisor and record feedback,"**Result:** Letter with links sent; reply recorded verbatim in docs/10.
+
+**Definition of done:** Date, channel and reply recorded; actions created as YouTrack tasks.
+
+**Evidence:** docs/10-supervisor-feedback.md
+
+**Owner:** Almukhammed",240733,Critical,2026-12-20,Open,Task,"readiness-stage,mobile"
+DIP-34,On-device inference prototype (ONNX/TFLite in Flutter),"**Result:** Target hybrid architecture from docs/04 Decision 5.
+
+**Definition of done:** Model runs on at least one mid-range Android phone; size, latency and recall before/after compression reported.
+
+**Evidence:** to be added
+
+**Owner:** Arman",thefraze2007,Normal,2027-02-15,Open,Task,"readiness-stage,ml"
+DIP-35,HTTPS deployment on a host and availability monitoring,"**Result:** Public demo URL behind TLS; uptime probe on /health.
+
+**Definition of done:** Hosting choice checked against Law 94-V with supervisor; availability measured over 14 days.
+
+**Evidence:** to be added: docs/deployment.md
+
+**Owner:** Sultan",admin,Major,2027-01-31,Open,Task,"readiness-stage,backend"
