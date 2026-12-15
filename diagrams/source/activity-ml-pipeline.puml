@@ -1,0 +1,21 @@
+@startuml
+' DIP-25 — ML data pipeline (activity / data flow)
+title Activity — ML pipeline from dataset to deployed model
+start
+:Download HAM10000 mirror (parquet)\nand original HAM10000_metadata.csv;
+:prepare_ham10000.py\n- de-duplicate by image_id (13,354 rows -> 10,015)\n- resize to 320x240 JPEG\n- map dx -> 7 project classes;
+:split.py\nStratifiedGroupKFold by lesion_id (seed 42)\ntrain 7,153 / val 1,431 / test 1,431;
+note right: no lesion in two subsets\n(asserted); split CSVs committed
+fork
+  :baseline.py\nfrozen MobileNetV3 features\n+ logistic regression (C on val);
+fork again
+  :train.py\nfine-tune MobileNetV3-Large 192 px\nweighted CE, AdamW + OneCycle;
+  :select epoch by val balanced accuracy;
+  :fit temperature on val logits;
+end fork
+:evaluate on test ONCE\nper-class P/R/F1/specificity, AUROC,\nconfusion matrix, ECE, high-risk recall,\nbootstrap 95% CI over lesions;
+:write ml/reports/*.json + REPORT.md;
+:export.py -> ONNX + metadata JSON\nparity check vs PyTorch, CPU latency;
+:backend OnnxEngine loads model\n(same resize + normalisation);
+stop
+@enduml

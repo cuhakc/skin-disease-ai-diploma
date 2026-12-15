@@ -6,7 +6,7 @@
 
 ## Scope and search note
 
-Sources were found through web searches on 24 October 2026 and selected by topic relevance, without a formal systematic protocol. The review is limited to references [1]–[14].
+Sources were found through web searches on 24 October 2026 and selected by topic relevance, without a formal systematic protocol. The review is limited to references [1]–[14]; [15]–[19] were added in December 2026 for implementation decisions (calibration, benchmark context, password hashing, tokens, learning-rate schedule). Metadata of [15]–[19] was checked on 15 December 2026 against Crossref (DOIs), the PMLR proceedings page, arXiv and the RFC Editor.
 
 ## Analysis table
 
@@ -49,9 +49,9 @@ The project is positioned as preliminary decision support with class probabiliti
 
 ## Requirements check
 
-- Source count: 14 total; 12 scientific sources ([1]–[7], [9]–[11], [13], [14]).
+- Source count: 19 total; 16 academic sources ([1]–[7], [9]–[11], [13]–[17], [19]) and 3 official/standards documents ([8], [12], [18]), i.e. 16 % non-academic, below the 30 % limit. The guideline minimum for the final thesis is 20 sources: TODO(Almukhammed) mHealth/usability sources.
 - Sources dated 2021 or later are [7]–[11], [13] and [14]; [12] is the current amended legal text, but its current-version date is TODO. Of the 12 scientific sources, 6 ([7], [9]–[11], [13], [14]) are dated 2021 or later by the year labels. Earlier scientific sources are foundational.
-- Scientific sources dated 2024–2026: [11], [13], [14]. The AI-module sources are added ([13], [14] by Arman). TODO(Amantai): 1–2 mobile/mHealth trust sources (numbers from [15]). TODO(Sultan): security/data-protection sources.
+- Scientific sources dated 2024–2026: [11], [13], [14]. The AI-module sources are added ([13], [14] by Arman). TODO(Almukhammed): 1–2 mobile/mHealth trust sources (numbers from [15]). TODO(Sultan): security/data-protection sources.
 - All 12 references have a DOI or an official URL; volume and page details are given where the publisher provides them.
 
 ## IEEE reference list
@@ -70,6 +70,11 @@ The project is positioned as preliminary decision support with class probabiliti
 [12] Law of the Republic of Kazakhstan No. 94-V, "On personal data and their protection," May 21, 2013 (as amended). [Online]. Available: https://adilet.zan.kz/rus/docs/Z1300000094. Accessed: Oct. 24, 2026.
 [13] A. Ray, S. Sarkar, F. Schwenker, and R. Sarkar, "Decoding skin cancer classification: perspectives, insights, and advances through researchers' lens," Sci. Rep., vol. 14, Art. no. 30542, 2024, doi: 10.1038/s41598-024-81961-3.
 [14] J.-W. Tjiu and C.-F. Lu, "Equity and generalizability of artificial intelligence for skin-lesion diagnosis using clinical, dermoscopic, and smartphone images: A systematic review and meta-analysis," Medicina, vol. 61, no. 12, Art. no. 2186, 2025, doi: 10.3390/medicina61122186.
+[15] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in Proc. 34th Int. Conf. Mach. Learn. (ICML), PMLR, vol. 70, 2017, pp. 1321–1330. [Online]. Available: https://proceedings.mlr.press/v70/guo17a.html
+[16] N. Codella et al., "Skin lesion analysis toward melanoma detection 2018: A challenge hosted by the International Skin Imaging Collaboration (ISIC)," arXiv:1902.03368, 2019. [Online]. Available: https://arxiv.org/abs/1902.03368
+[17] A. Biryukov, D. Dinu, and D. Khovratovich, "Argon2: New generation of memory-hard functions for password hashing and other applications," in Proc. IEEE Eur. Symp. Secur. Privacy (EuroS&P), 2016, pp. 292–302, doi: 10.1109/EuroSP.2016.31.
+[18] M. Jones, J. Bradley, and N. Sakimura, "JSON Web Token (JWT)," IETF RFC 7519, May 2015, doi: 10.17487/RFC7519.
+[19] L. N. Smith and N. Topin, "Super-convergence: Very fast training of neural networks using large learning rates," in Proc. SPIE 11006, Artificial Intelligence and Machine Learning for Multi-Domain Operations Applications, 2019, doi: 10.1117/12.2520589.
 
 ### Reading and verification owner proposal
 
@@ -77,7 +82,7 @@ The project is positioned as preliminary decision support with class probabiliti
 |-----------------------------------|-------|--------|
 | Verify full metadata and relevance for existing references [1]–[12] | TODO | TODO |
 | Additional AI module sources | Arman | Done: [13], [14]; title, authors, year and DOI checked against the PMC and MDPI pages on 24 Oct 2026 |
-| Additional mobile/mHealth trust sources | Amantai | TODO: confirm assignment and sources |
+| Additional mobile/mHealth trust sources | Almukhammed | TODO: confirm assignment and sources |
 | Additional security/data-protection sources | Sultan | TODO: confirm assignment and sources |
 
 ## Open questions
