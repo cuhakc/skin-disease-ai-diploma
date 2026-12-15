@@ -7,13 +7,62 @@
     "low": "Benign category in the source dataset; the app still recommends a specialist visit for any change or concern."
   },
   "classes": [
-    {"id": 1, "code": "akiec", "name_en": "Actinic keratosis / intraepithelial carcinoma (Bowen's disease)", "name_ru": "Актинический кератоз / интраэпителиальная карцинома (болезнь Боуэна)", "name_kk": "Актиникалық кератоз / интраэпителиалды карцинома (Боуэн ауруы)", "risk_level": "high"},
-    {"id": 2, "code": "bcc", "name_en": "Basal cell carcinoma", "name_ru": "Базальноклеточная карцинома", "name_kk": "Базальды жасушалы карцинома", "risk_level": "high"},
-    {"id": 3, "code": "bkl", "name_en": "Benign keratosis-like lesion", "name_ru": "Доброкачественное кератозоподобное образование", "name_kk": "Қатерсіз кератоз тәрізді түзіліс", "risk_level": "low"},
-    {"id": 4, "code": "df", "name_en": "Dermatofibroma", "name_ru": "Дерматофиброма", "name_kk": "Дерматофиброма", "risk_level": "low"},
-    {"id": 5, "code": "mel", "name_en": "Melanoma", "name_ru": "Меланома", "name_kk": "Меланома", "risk_level": "high"},
-    {"id": 6, "code": "nv", "name_en": "Melanocytic nevus", "name_ru": "Меланоцитарный невус", "name_kk": "Меланоцитарлық невус", "risk_level": "low"},
-    {"id": 7, "code": "vasc", "name_en": "Vascular lesion", "name_ru": "Сосудистое образование", "name_kk": "Тамырлық түзіліс", "risk_level": "low"}
+    {
+      "id": 1,
+      "code": "akiec",
+      "name_en": "Actinic keratosis / intraepithelial carcinoma (Bowen's disease)",
+      "name_ru": "Актинический кератоз / интраэпителиальная карцинома (болезнь Боуэна)",
+      "name_kk": "Актиникалық кератоз / интраэпителиалды карцинома (Боуэн ауруы)",
+      "risk_level": "high"
+    },
+    {
+      "id": 2,
+      "code": "bcc",
+      "name_en": "Basal cell carcinoma",
+      "name_ru": "Базальноклеточная карцинома",
+      "name_kk": "Базальды жасушалы карцинома",
+      "risk_level": "high"
+    },
+    {
+      "id": 3,
+      "code": "bkl",
+      "name_en": "Benign keratosis-like lesion",
+      "name_ru": "Доброкачественное кератозоподобное образование",
+      "name_kk": "Қатерсіз кератоз тәрізді түзіліс",
+      "risk_level": "low"
+    },
+    {
+      "id": 4,
+      "code": "df",
+      "name_en": "Dermatofibroma",
+      "name_ru": "Дерматофиброма",
+      "name_kk": "Дерматофиброма",
+      "risk_level": "low"
+    },
+    {
+      "id": 5,
+      "code": "mel",
+      "name_en": "Melanoma",
+      "name_ru": "Меланома",
+      "name_kk": "Меланома",
+      "risk_level": "high"
+    },
+    {
+      "id": 6,
+      "code": "nv",
+      "name_en": "Melanocytic nevus",
+      "name_ru": "Меланоцитарный невус",
+      "name_kk": "Меланоцитарлық невус",
+      "risk_level": "low"
+    },
+    {
+      "id": 7,
+      "code": "vasc",
+      "name_en": "Vascular lesion",
+      "name_ru": "Сосудистое образование",
+      "name_kk": "Тамырлық түзіліс",
+      "risk_level": "low"
+    }
   ],
   "recommendations": {
     "high": {
@@ -37,5 +86,7 @@
     "ru": "предварительный результат, не является медицинским диагнозом",
     "kk": "алдын ала нәтиже, медициналық диагноз емес"
   },
-  "low_confidence_threshold": 0.5
+  "low_confidence_threshold": 0.5,
+  "high_risk_referral_threshold": 0.35,
+  "thresholds_note": "low_confidence_threshold (0.5) is a draft product value; high_risk_referral_threshold (0.35) was chosen on the validation split for >= 0.85 validation sensitivity of the high-risk group (ml/reports/referral_threshold.json). Both await supervisor / medical approval."
 }
