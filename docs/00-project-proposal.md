@@ -16,12 +16,12 @@ The product gives a preliminary assessment for decision support. It is **not** a
 
 | Role | Name | Responsibility |
 |------|------|----------------|
-| Student 1 | Arman | AI module: datasets, model, evaluation |
-| Student 2 | Sultan | Backend: architecture, REST API, database, security |
-| Student 3 | Amantai | Mobile app: UX, photo capture/upload, API integration |
+| Student 1 | Arman Myrzakeldy Uly | AI module: datasets, model, evaluation |
+| Student 2 | Sultan Agibaev | Backend: architecture, REST API, database, security |
+| Student 3 | Almukhammed | Mobile app: UX, photo capture/upload, API integration |
 | Supervisor | Akerke Akanova | Scientific and organisational supervision |
 
-Surnames and emails: TODO(team). Student 3 is "Almukhammed" in the root `README.md` and "Amantai" in other docs: TODO(team) make consistent.
+Names, YouTrack logins and Git e-mails: see the root `README.md` (updated December 2026; Student 3 is consistently "Almukhammed").
 
 ## Problem statement
 
@@ -50,16 +50,16 @@ Draft, TODO(supervisor): confirm wording.
 
 | # | Task | Module | Owner | Status |
 |---|------|--------|-------|--------|
-| 1 | Choose model architecture and server vs on-device deployment with scored criteria (`docs/04`) | AI | Arman | Draft |
-| 2 | Evaluate candidate datasets [3], [7], [9]; fix the class list (planned 5–10 classes, TODO(supervisor)) | AI | Arman | TODO |
-| 3 | Build a reproducible training and evaluation pipeline with patient-level split (`ml/`, `docs/08`) | AI | Arman | Skeleton |
-| 4 | Evaluate on smartphone photos, with recall for high-risk classes and skin-tone-stratified reporting (`docs/08`) | AI | Arman | Plan only |
-| 5 | Design REST API, data model, authentication, consent and deletion (`docs/05`, `docs/06`, `docs/api/openapi.yaml`) | Backend | Sultan | TODO(Sultan) |
-| 6 | Choose backend framework and database (`docs/04`) | Backend | Sultan | TODO(Sultan) |
-| 7 | Design and prototype 5 screens in RU/KK/EN (`docs/07`) | Mobile | Amantai | TODO(Amantai) |
-| 8 | Choose mobile framework (`docs/04`) | Mobile | Amantai | TODO(Amantai) |
-| 9 | Compare with existing systems and record gaps (`docs/03`) | Team | Amantai | TODO(Amantai) |
-| 10 | Collect supervisor feedback and stakeholder interviews (`docs/10`, `docs/interviews/`) | Team | All | TODO(team) |
+| 1 | Choose model architecture and server vs on-device deployment with scored criteria (`docs/04`) | AI | Arman | Done (Dec 2026): MobileNetV3-Large; server-side now, hybrid target |
+| 2 | Evaluate candidate datasets [3], [7], [9]; fix the class list (planned 5–10 classes, TODO(supervisor)) | AI | Arman | Partial: HAM10000 used, 7 classes (`config/classes.json`); [7], [9] planned (DIP-25); supervisor approval pending |
+| 3 | Build a reproducible training and evaluation pipeline with patient-level split (`ml/`, `docs/08`) | AI | Arman | Done (Dec 2026): lesion-level split (HAM10000 has no patient ID) |
+| 4 | Evaluate on smartphone photos, with recall for high-risk classes and skin-tone-stratified reporting (`docs/08`) | AI | Arman | Partial: high-risk recall reported on HAM10000; phone photos and skin tone TODO (DIP-25) |
+| 5 | Design REST API, data model, authentication, consent and deletion (`docs/05`, `docs/06`, `docs/api/openapi.yaml`) | Backend | Sultan | Done (Dec 2026) |
+| 6 | Choose backend framework and database (`docs/04`) | Backend | Sultan | Done (Dec 2026) |
+| 7 | Design and prototype 5 screens in RU/KK/EN (`docs/07`) | Mobile | Almukhammed | Done (Dec 2026) |
+| 8 | Choose mobile framework (`docs/04`) | Mobile | Almukhammed | Done (Dec 2026) |
+| 9 | Compare with existing systems and record gaps (`docs/03`) | Team | Almukhammed | Done (Oct 2026) |
+| 10 | Collect supervisor feedback and stakeholder interviews (`docs/10`, `docs/interviews/`) | Team | All | In progress (DIP-33) |
 
 ## Expected results
 

@@ -1,104 +1,116 @@
 # Development of a Mobile Application for Disease Diagnosis Using AI Methods (Dermatological Pathologies)
 
-Diploma project, Astana IT University (AITU), Software Engineering. A three-person team is designing a mobile decision-support system: a person photographs skin, the system returns a preliminary AI classification and recommends consulting a specialist.
+Diploma project, Astana IT University (AITU), Software Engineering, 2026–2027.
+A person photographs a skin area in the mobile app; the system returns a **preliminary** AI classification into 7 categories with probabilities, a recommendation to consult a specialist and a medical disclaimer.
 
-This is not a medical diagnosis.
+> **This is not a medical diagnosis.** The app is decision support only. See the medical disclaimer below.
 
-## Short description
+**Current version:** `v0.2.0-readiness` (readiness pre-defence, December 2026). Previous milestone: tag `prob-period-1` (October 2026).
 
-The intended product is a mobile application with a backend and an AI classification module for selected dermatological pathologies. The first pre-defence (24 October; year to confirm with the department) requires analysis, design, planning, and supervision evidence, not a working application.
+## Team
 
-## Problem statement
+| Member | Responsibility | YouTrack | GitHub / Git e-mail |
+|--------|----------------|----------|---------------------|
+| **Sultan Agibaev** | Backend: architecture, REST API, database, security, deployment; YouTrack admin | `admin` | `cuhakc` / agibaevboysultan@gmail.com |
+| **Arman Myrzakeldy Uly** | AI module: data, model training and evaluation, ONNX export | `thefraze2007` | thefraze2007@gmail.com |
+| **Almukhammed** | Mobile app: UX, Flutter screens, RU/KK/EN localisation, API integration | `240733` | `almukhammed77` / amantaialmukhammed@gmail.com |
+| Supervisor: **Akerke Akanova** | Scientific and organisational supervision | | |
 
-TODO(team): State the problem using evidence from the Google Form survey and verified sources. Do not present an assumed health-access problem or unreviewed survey response as a finding.
+Task tracker: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Each task has an owner, priority, due date, definition of done and evidence (`docs/09`, `docs/youtrack/`).
 
-## Target users
+## Current status
 
-The project is intended for people who photograph a skin condition and seek preliminary information from a mobile application. The system is expected to recommend consultation with a specialist. Age groups, clinical workflows, and any direct specialist access through the app are not yet specified.
+| Part | Status | Evidence |
+|------|--------|----------|
+| Backend API (FastAPI + PostgreSQL) | All 11 endpoints of the contract implemented; auth with consent, upload validation, EXIF stripping, owner-only access, deletion, rate limiting | `backend/`, 37 tests (SQLite and PostgreSQL), coverage in `docs/08` |
+| AI model | MobileNetV3-Large fine-tuned on HAM10000 (lesion-level split), calibrated, exported to ONNX and served by the backend; compared with a frozen-feature baseline | `ml/reports/REPORT.md`, `ml/models/MODEL_CARD.md` |
+| Mobile app (Flutter) | 5 screens + profile, RU/KK/EN, works against the real backend | `mobile/`, 16 tests, `docs/screenshots/` |
+| Documentation | Requirements v1.0, architecture v1.0 with 10 diagrams, technology decisions locked, test report, readiness report | `docs/` |
 
-TODO(team): Refine user groups only when supported by project evidence and supervisor review.
+Known limitations (not hidden): the model is trained on **dermatoscopic** images, while users send ordinary phone photos — accuracy on phone photos has **not been measured yet** (DIP-25); KK/RU texts need native-speaker review; no usability test yet; HTTPS hosting is planned (DIP-35). Full list: `docs/12-readiness-report.md`.
 
-## Supported application languages
+## Technology stack
 
-The planned application languages are Russian (RU), Kazakh (KK), and English (EN). Translation text and review are TODO(Amantai); do not present unreviewed translations as approved.
+| Area | Choice (scored in `docs/04`) |
+|------|------------------------------|
+| Mobile | Flutter 3.50 / Dart 3.14 |
+| Backend | FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, Uvicorn |
+| Database | PostgreSQL 16 (SQLite for tests and quick local demo) |
+| Security | Argon2id password hashing, JWT (HS256, 60 min), rate limiting |
+| ML | PyTorch, timm MobileNetV3-Large, scikit-learn; inference with ONNX Runtime |
+| Deployment | Docker, Docker Compose |
+| Diagrams | PlantUML (editable sources + PNG/SVG) |
 
-## Expected outcomes
+## Quick start
 
-- Documented analysis: proposal, evidence of relevance, literature review, existing-system comparison, and technology comparison.
-- Draft requirements, architecture, UX prototype, and verification plan.
-- Project management evidence using Git and a YouTrack Kanban board.
-- Later project work: AI module, REST API, and mobile client.
+```bash
+# 1. Backend + database
+cp .env.example .env            # set SECRET_KEY and POSTGRES_PASSWORD
+docker compose up --build -d
+curl http://localhost:8000/health        # {"status":"ok","inference":"ready",...}
+# Swagger UI: http://localhost:8000/docs
 
-TODO(team): Record implementation and evaluation outcomes only after the work has been completed and measured.
+# 2. Mobile app (Android emulator)
+cd mobile && flutter pub get && flutter run
+```
 
-## Team members and responsibilities
+No Docker? See `docs/deployment.md` (Option A: SQLite, one command each).
 
-| Role | Name | Responsibility |
-|------|------|----------------|
-| Student 1 | Arman | AI module: dataset evaluation, model training, quality report |
-| Student 2 | Sultan | Backend: architecture, REST API, database, security |
-| Student 3 | Almukhammed | Mobile app: UI, photo capture/upload, API integration |
-| Supervisor | Akerke Akanova | Scientific and organisational supervision; academic title and contact TODO |
+## Tests
 
-Student surnames and emails: TODO(team).
+```bash
+cd backend && pip install -r requirements-dev.txt && pytest --cov=app && ruff check .
+cd mobile && flutter analyze && flutter test
+cd ml && pip install -r requirements.txt && pytest
+```
 
-## Scope and current status
+## Reproduce the model
 
-**In scope:** preliminary classification of selected dermatological classes (class list TODO), photo capture/upload, a result with class probabilities, history, specialist-referral recommendation, and medical disclaimer. Authentication and record ownership are included in the draft requirements.
+```bash
+cd ml
+python -m skinai.prepare_ham10000 --parquet-dir <dir> --metadata <HAM10000_metadata.csv>
+python -m skinai.split            # writes the committed split files (already in ml/splits/)
+python -m skinai.baseline
+python -m skinai.train --epochs 10 --size 192
+python -m skinai.export
+```
 
-**Out of scope:** definitive diagnosis, prescription, telemedicine consultation, and unapproved clinical claims.
+Details, dataset source and licence: `ml/README.md`.
 
-**Current status:** Phase 2 documentation templates and Phase 3 editable PlantUML diagram sources are drafted. PNG/SVG exports await a PlantUML installation. Application code is not runnable.
+## Documentation
 
-**Pre-defence:** proposal, evidence of relevance, literature review, existing-system comparison, technology comparison, requirements, architecture diagrams, UX prototype, verification plan, Git and YouTrack, and supervisor feedback.
-
-## Proposed technologies
-
-The following are proposed defaults only, pending technology comparison:
-
-| Area | Proposed default | Status |
-|------|------------------|--------|
-| Mobile | Flutter | proposed, pending technology comparison |
-| Backend | FastAPI (Python 3.11+) | proposed, pending technology comparison |
-| Database | PostgreSQL | proposed, pending technology comparison |
-| ML training | PyTorch | proposed, pending technology comparison |
-| On-device / export | TFLite and/or ONNX | proposed, pending technology comparison |
-
-## Links
-
-- YouTrack project key: DIP
-- YouTrack board: Kanban
-- YouTrack project URL: TODO(team)
-- Documentation index: [docs/](docs/)
-- Architecture: [docs/06-architecture.md](docs/06-architecture.md)
-- Diagrams: [diagrams/](diagrams/)
-
-## Medical disclaimer
-
-**This software is intended for preliminary information and decision support only. It does not provide a medical diagnosis, treatment, or emergency advice.** Users should consult a qualified healthcare professional and should not delay seeking care because of an application result.
-
-This disclaimer must appear in the product UI and in API diagnosis responses when those exist.
-
-## Setup
-
-To be added when code is runnable.
-
-Until then, copy .env.example to .env for local secrets. Never commit .env.
-
-## Run
-
-To be added when code is runnable.
-
-## Test
-
-To be added when code is runnable.
+| # | Document |
+|---|----------|
+| 00 | [Project proposal](docs/00-project-proposal.md) |
+| 01 | [Evidence of relevance (survey n=20)](docs/01-evidence-of-relevance.md) |
+| 02 | [Literature review, 19 references](docs/02-literature-review.md) |
+| 03 | [Existing systems comparison](docs/03-existing-systems-comparison.md) |
+| 04 | [Technology comparison — all decisions locked](docs/04-technology-comparison.md) |
+| 05 | [Requirements specification v1.0 (FR-01…14, NFR-01…07)](docs/05-requirements-specification.md) |
+| 06 | [Architecture v1.0 and diagrams](docs/06-architecture.md) |
+| 07 | [UX / implemented screens](docs/07-ux-prototype.md) |
+| 08 | [Verification plan and test report](docs/08-verification-evaluation-plan.md) |
+| 09 | [Project management, YouTrack tasks, risks](docs/09-project-management-and-risks.md) |
+| 10 | [Supervisor feedback](docs/10-supervisor-feedback.md) |
+| 11 | [Use of AI tools (disclosure)](docs/11-ai-usage.md) |
+| 12 | [Readiness pre-defence report](docs/12-readiness-report.md) |
+| — | [API description](docs/api/README.md), [Deployment guide](docs/deployment.md), [Third-party licences](THIRD_PARTY.md), [Changelog](CHANGELOG.md) |
 
 ## Repository layout
 
-- docs/: analysis and design for pre-defence
-- diagrams/: editable sources and exports
-- backend/: API work
-- ml/: training and inference work
-- mobile/: client work
-- tests/: automated tests
-- config/: shared configuration
+```
+backend/   FastAPI service, Alembic migrations, tests, Dockerfile
+mobile/    Flutter app (Android, iOS, web) and tests
+ml/        training/evaluation pipeline (skinai/), splits, reports, exported model
+config/    shared class taxonomy and wording (classes.json)
+diagrams/  PlantUML sources and PNG/SVG exports
+docs/      analysis, design, test and management documents
+```
+
+## Medical disclaimer
+
+**This software is intended for preliminary information and decision support only. It does not provide a medical diagnosis, treatment, or emergency advice.** Users should consult a qualified healthcare professional and should not delay seeking care because of an application result. The disclaimer is shown on every result screen and included in every diagnosis API response.
+
+## Licence and data
+
+Code: for academic assessment at AITU; licence to be chosen by the team. The model is trained on HAM10000 [3], which is licensed for non-commercial use (CC BY-NC 4.0 per the Harvard Dataverse record), so the trained model must not be used commercially. Third-party components: `THIRD_PARTY.md`.
