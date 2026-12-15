@@ -19,6 +19,7 @@ import csv
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -67,15 +68,18 @@ def main() -> None:
 
     # 1. Full names of team members (Hub users).
     for login, name in TEAM.items():
-        q = urllib.parse.quote(f"login:{login}")
-        found = yt.call("GET", f"/hub/api/rest/users?query={q}&fields=id,login,name").get("users", [])
-        if not found:
-            print(f"user {login}: not found")
-            continue
-        user = found[0]
-        if user.get("name") != name:
-            yt.call("POST", f"/hub/api/rest/users/{user['id']}", {"name": name}, write=True)
-            print(f"user {login}: name -> {name}")
+        try:
+            q = urllib.parse.quote(f"login:{login}")
+            found = yt.call("GET", f"/hub/api/rest/users?query={q}&fields=id,login,name").get("users", [])
+            if not found:
+                print(f"user {login}: not found")
+                continue
+            user = found[0]
+            if user.get("name") != name:
+                yt.call("POST", f"/hub/api/rest/users/{user['id']}", {"name": name}, write=True)
+                print(f"user {login}: name -> {name}")
+        except urllib.error.HTTPError as exc:  # non-admin token: skip names, still create issues
+            print(f"user {login}: cannot set name ({exc.code}); set it in Administration -> Users")
 
     # 2. Project and its fields.
     projects = yt.call("GET", "/api/admin/projects?fields=id,shortName&$top=500")

@@ -16,7 +16,7 @@ A person photographs a skin area in the mobile app; the system returns a **preli
 | **Almukhammed** | Mobile app: UX, Flutter screens, RU/KK/EN localisation, API integration | `240733` | `almukhammed77` / amantaialmukhammed@gmail.com |
 | Supervisor: **Akerke Akanova** | Scientific and organisational supervision | | |
 
-Task tracker: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Each task has an owner, priority, due date, definition of done and evidence (`docs/09`, `docs/youtrack/`).
+Task tracker: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Each task has an owner, priority, due date, definition of done and evidence (`docs/09`, `docs/youtrack/`). Readiness-stage tasks are YouTrack DIP-19…DIP-40; branches and commits use Git IDs DIP-14…DIP-35 (YouTrack ID = Git ID + 5).
 
 ## Current status
 
