@@ -1,6 +1,6 @@
 # 04 — Technology comparison
 
-**Status:** Decisions 1 and 5 have draft scores (Arman, 24 October 2026); Decisions 2–4 are still empty. Stack in the README is **proposed, pending this comparison**.
+**Status:** all five decisions scored. Decisions 1 and 5: Arman, 24 October 2026; Decisions 2–3: Sultan, December 2026; Decision 4: pending (Almukhammed). Other choices are locked for implementation; supervisor review pending.
 
 **Assessment use:** show alternatives, criteria, weighted scoring, and justification tied to requirement IDs (`docs/05-requirements-specification.md`).
 
@@ -40,28 +40,40 @@ Rationale for scores:
 
 **Requirement IDs:** FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, NFR-01, NFR-02, NFR-03.
 
-| Criterion | Weight | Alt A: FastAPI (proposed default) | Alt B: Django / Django REST | Alt C: Node.js (Nest/Express) |
-|-----------|--------|-----------------------------------|-----------------------------|-------------------------------|
-| TODO: time-to-OpenAPI | | | | |
-| TODO: Python ML interop | | | | |
-| TODO: team familiarity | | | | |
-| TODO: async file upload | | | | |
-| **Weighted total** | 1.00 | | | |
+**Scoring record:** Sultan, December 2026 (readiness stage). Scale 1–5 (5 = most suitable). Scores are based on the official documentation of each framework and on the team's experience; no benchmark was run, so raw throughput is not a criterion.
 
-**Justification:** TODO(Sultan): pending scoring.
+| Criterion | Weight | Alt A: FastAPI | Alt B: Django + Django REST Framework | Alt C: Node.js (NestJS) |
+|-----------|--------|----------------|----------------------------------------|-------------------------|
+| OpenAPI contract generated from code (the API is contract-first, `docs/api/openapi.yaml`) | 0.25 | 5 | 3 | 4 |
+| Same language as the ML module (Python: PIL, NumPy, ONNX Runtime in-process) | 0.30 | 5 | 5 | 2 |
+| Multipart upload handling and request validation | 0.15 | 4 | 4 | 4 |
+| Team familiarity (Python is used by all three members) | 0.20 | 4 | 3 | 2 |
+| Built-in admin / ORM features we would actually use | 0.10 | 3 | 5 | 3 |
+| **Weighted total** | 1.00 | **4.45** | **3.95** | **2.90** |
+
+Rationale:
+- FastAPI generates the OpenAPI document from type annotations, which keeps the implementation and `docs/api/openapi.yaml` aligned (checked by a test, `backend/tests/test_misc.py`). DRF needs an extra schema generator (e.g. drf-spectacular). NestJS has a Swagger module but needs decorators on every DTO.
+- Inference runs in the same Python process (ONNX Runtime), so image preprocessing is shared code with the ML module. A Node.js backend would need a separate Python inference service.
+- Django's admin and ORM are strong, but the project has four tables and no admin workflow; this criterion has a low weight.
+
+**Justification:** Alternative A (FastAPI) has the highest total (4.45). Sensitivity check: with equal weights (0.20 each) FastAPI still leads (4.20 vs 4.00 vs 3.00). **Locked: FastAPI.**
 
 ## Decision 3 — Database
 
-**Requirement IDs:** FR-05, NFR-02, NFR-03.
+**Requirement IDs:** FR-01, FR-05, FR-11, NFR-02, NFR-03.
 
-| Criterion | Weight | Alt A: PostgreSQL (proposed default) | Alt B: SQLite | Alt C: MongoDB |
-|-----------|--------|--------------------------------------|---------------|----------------|
-| TODO: relational integrity | | | | |
-| TODO: ops / hosting | | | | |
-| TODO: JSON for probabilities | | | | |
-| **Weighted total** | 1.00 | | | |
+**Scoring record:** Sultan, December 2026. Scale 1–5.
 
-**Justification:** TODO(Sultan): pending scoring.
+| Criterion | Weight | Alt A: PostgreSQL | Alt B: SQLite | Alt C: MongoDB |
+|-----------|--------|-------------------|---------------|----------------|
+| Relational integrity: foreign keys and `ON DELETE CASCADE` for account deletion (FR-11) | 0.35 | 5 | 4 | 2 |
+| Concurrent writes from several API workers | 0.20 | 5 | 2 | 5 |
+| JSON storage for the probability map (FR-04) | 0.15 | 5 (JSONB) | 3 (JSON text) | 5 |
+| Hosting / operations (Docker image, managed offers, backups) | 0.15 | 4 | 5 | 4 |
+| Migration tooling with SQLAlchemy/Alembic | 0.15 | 5 | 4 | 1 |
+| **Weighted total** | 1.00 | **4.85** | **3.60** | **3.20** |
+
+**Justification:** PostgreSQL has the highest total (4.85). SQLite is kept for automated tests and a zero-setup local demo; the same test suite also runs against PostgreSQL 16 (`TEST_DATABASE_URL`, see `docs/08`). **Locked: PostgreSQL 16.**
 
 ## Decision 4 — Mobile framework
 
@@ -98,14 +110,14 @@ Rationale for scores:
 
 **Justification:** Alternative C has the highest draft total (3.70), narrowly ahead of B (3.50) and A (3.40). The margin is small, so the choice rests on the survey privacy split and on measurements that do not exist yet: quality after compression, latency and model size on a phone (all TODO: measure). Implementation effort is not scored: a hybrid needs two inference paths, which Sultan should weigh in (TODO(Sultan)). Export formats TFLite/ONNX remain **proposed, pending this comparison**.
 
-## Summary of locked choices
+**Implementation decision for the readiness stage (December 2026, Sultan and Arman):** the first working version uses **server-side inference** (ONNX Runtime inside the backend). Reasons: (1) one inference path is needed before a second one; (2) the model can be replaced without an app release while it is still being improved; (3) the same ONNX file is the starting point for on-device inference. This is a deliberate step towards Alternative C, not a reversal of the survey finding: photos are sent only after explicit consent (FR-01), are stored without EXIF/GPS metadata, and can be deleted by the user (FR-11). On-device inference remains planned for the final stage (YouTrack task "On-device inference prototype"). Measured server latency is in `ml/reports/export_report.json`.
 
-No technology has been selected by this document. Record each decision only after scoring and review.
+## Summary of locked choices
 
 | Decision | Choice | Date locked | Approved by |
 |----------|--------|-------------|-------------|
-| Model architecture | Draft: CNN family, compact backbone (candidate MobileNetV3 [4]); not locked | TODO | TODO |
-| Backend framework | TODO | | |
-| Database | TODO | | |
-| Mobile framework | TODO | | |
-| Deployment | Draft: hybrid, on-device by default; not locked | TODO | TODO |
+| Model architecture | MobileNetV3-Large, ImageNet-pretrained, fine-tuned (Alt A); measured against the frozen-feature baseline in `ml/reports/` | December 2026 | Team; supervisor review pending |
+| Backend framework | FastAPI | December 2026 | Team; supervisor review pending |
+| Database | PostgreSQL 16 (SQLite for tests/local demo) | December 2026 | Team; supervisor review pending |
+| Mobile framework | TODO(Almukhammed): pending scoring | | |
+| Deployment | Server-side ONNX inference now; hybrid (on-device by default) remains the target, see Decision 5 | December 2026 | Team; supervisor review pending |

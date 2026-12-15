@@ -1,17 +1,16 @@
 @startuml
-title System context — draft
+title System context
 left to right direction
 
 actor "Person using the mobile app" as User
-rectangle "Mobile decision-support application" as App
 actor "Healthcare specialist" as Specialist
+rectangle "Skin Disease AI system\n(Flutter app + FastAPI backend\n+ ONNX model + PostgreSQL)" as App
+database "HAM10000 dataset\n(Harvard Dataverse, used offline\nfor training only)" as Data
 
-User --> App : photographs or uploads skin image
-App --> User : preliminary classification
-class probabilities
-specialist recommendation
-medical disclaimer
+User --> App : registers with consent;\nuploads skin photo
+App --> User : preliminary class, probabilities,\nspecialist recommendation,\ndisclaimer, history
 User ..> Specialist : consults when recommended
+Data ..> App : model training (offline)
 
 note bottom of App
   Decision support only.
@@ -19,7 +18,7 @@ note bottom of App
 end note
 
 note right of Specialist
-  Outside the application.
-  No system integration or data sharing is specified.
+  Outside the system.
+  No integration or data sharing.
 end note
 @enduml

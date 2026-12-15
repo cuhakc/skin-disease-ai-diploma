@@ -1,0 +1,42 @@
+@startuml
+' DIP-20 — registration with consent and login (FR-01, FR-10)
+title Sequence — registration with consent, login and session restore
+autonumber
+actor "App user" as U
+participant "Flutter app" as M
+participant "Secure storage\n(Keychain / Keystore)" as KS
+participant "FastAPI" as API
+database "PostgreSQL" as DB
+
+U -> M : email, password, display name,\nticks consent checkbox
+note right of M : "Create account" stays disabled\nuntil consent is ticked
+M -> API : POST /auth/register {consent_data_processing: true}
+alt consent false
+  API --> M : 422 consent_required
+else email exists (case-insensitive)
+  API --> M : 409 email_taken
+else ok
+  API -> API : Argon2id hash
+  API -> DB : INSERT users + consents\n(type, policy_version, granted_at)
+  API --> M : 201 User
+end
+M -> API : POST /auth/login
+API -> DB : SELECT user by email
+API -> API : verify hash (dummy hash for unknown\nemail to equalise timing)
+alt wrong credentials
+  API --> M : 401 invalid_credentials
+else ok
+  API --> M : 200 {access_token (JWT, 60 min), expires_in}
+end
+M -> KS : store token
+M -> API : GET /users/me, GET /classes
+API --> M : profile, class catalogue
+== next app start ==
+M -> KS : read token
+M -> API : GET /users/me
+alt token expired
+  API --> M : 401
+  M -> KS : delete token
+  M -> U : sign-in screen
+end
+@enduml

@@ -1,11 +1,16 @@
 openapi: 3.0.3
 info:
   title: Skin Disease AI Backend API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
-    Draft v0.1.0 API for the Skin Disease AI diploma mobile application.
-    Results are preliminary decision support and are not a medical diagnosis.
-    Base URL, deployment, and several operational limits remain TODO.
+    v0.2.0 API of the Skin Disease AI diploma mobile application, implemented in
+    backend/app (FastAPI). Results are preliminary decision support and are not a
+    medical diagnosis. Every error body is {code, message}. Diagnosis wording
+    (recommendation, disclaimer, class recommendation_text) follows the
+    Accept-Language header: ru, kk, otherwise en.
+servers:
+  - url: http://localhost:8000
+    description: Local Docker Compose / uvicorn
 
 security:
   - BearerAuth: []
@@ -15,7 +20,7 @@ paths:
     get:
       operationId: getHealth
       summary: Check service health
-      description: Basic health response; availability target, monitoring, and recovery behavior are TODO under NFR-03.
+      description: Public health probe (NFR-03); also reports whether the model is loaded.
       security: []
       responses:
         '200':
@@ -24,11 +29,17 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status]
+                required: [status, inference]
                 properties:
                   status:
                     type: string
                     example: ok
+                  inference:
+                    type: string
+                    enum: [ready, unavailable]
+                  model_version:
+                    type: string
+                    nullable: true
 
   /auth/register:
     post:
@@ -48,6 +59,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '409':
           description: Email is already registered
           content:
@@ -85,6 +98,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
 
   /users/me:
     get:
@@ -145,12 +160,12 @@ paths:
       operationId: createDiagnosis
       summary: Submit an image for preliminary analysis
       description: >-
-        Draft upload limit is 10 MB (10,000,000 bytes); TODO confirm the limit
-        and whether the intended unit is MB or MiB before implementation.
-        The response is decision support, not a medical diagnosis.
+        Upload limit is 10 MB = 10,000,000 bytes (FR-02). The real format is checked
+        by decoding; EXIF/GPS metadata is removed before storage. The response is
+        decision support, not a medical diagnosis.
       requestBody:
         required: true
-        description: JPEG or PNG image. Draft size limit is 10 MB; confirm before implementation.
+        description: JPEG or PNG image, at most 10,000,000 bytes.
         content:
           multipart/form-data:
             schema:
@@ -160,8 +175,8 @@ paths:
                 image:
                   type: string
                   format: binary
-                  description: JPEG or PNG image; draft 10 MB limit, TODO confirm.
-                  x-draftMaxBytes: 10000000
+                  description: JPEG or PNG image, at most 10,000,000 bytes, at least 32x32 px.
+                  x-maxBytes: 10000000
             encoding:
               image:
                 contentType: image/jpeg, image/png
@@ -196,6 +211,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '503':
           description: Inference service is unavailable
           content:
@@ -292,7 +309,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /diagnoses/{id}/image:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getDiagnosisImage
+      summary: Download the stored, metadata-free image of an owned record
+      responses:
+        '200':
+          description: JPEG image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Record does not exist or is not owned by the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
+  responses:
+    RateLimited:
+      description: Too many requests from this client; see Retry-After header
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   securitySchemes:
     BearerAuth:
       type: http
@@ -316,8 +376,8 @@ components:
         consent_data_processing:
           type: boolean
           description: >-
-            Required explicit data-processing consent. Draft behavior: false
-            prevents registration and returns 422; confirm with the team.
+            Required explicit data-processing consent; false returns 422 with
+            code consent_required. Stored with policy version and timestamp.
 
     LoginRequest:
       type: object
@@ -342,7 +402,7 @@ components:
         expires_in:
           type: integer
           minimum: 1
-          description: Token lifetime in seconds; configured value TODO.
+          description: Token lifetime in seconds (default 3600).
 
     User:
       type: object
@@ -378,14 +438,15 @@ components:
           type: string
         risk_level:
           type: string
-          description: Draft value; risk-level vocabulary is TODO.
+          enum: [high, low]
+          description: high = malignant or pre-malignant category in HAM10000 (mel, bcc, akiec).
         recommendation_text:
           type: string
-          description: Draft class-related recommendation text; taxonomy and approved wording are TODO.
+          description: Recommendation for this risk level in the requested language.
 
     Diagnosis:
       type: object
-      required: [id, created_at, predicted_class, confidence, probabilities, model_version, recommendation, disclaimer]
+      required: [id, created_at, predicted_class, confidence, probabilities, model_version, low_confidence, recommendation, disclaimer]
       properties:
         id:
           type: string
@@ -406,7 +467,7 @@ components:
           maximum: 1
         probabilities:
           type: object
-          description: Draft map from class code to probability; class taxonomy is TODO.
+          description: Map from each of the 7 class codes (config/classes.json) to probability; sums to 1.
           additionalProperties:
             type: number
             format: float
@@ -414,13 +475,16 @@ components:
             maximum: 1
         model_version:
           type: string
-          description: Inference model version identifier.
+          description: Inference model version identifier (values starting with "mock" are test-only).
+        low_confidence:
+          type: boolean
+          description: True when the top probability is below the configured threshold (0.5); the recommendation then advises not to rely on the result (FR-12).
         recommendation:
           type: string
-          description: Advice to see a specialist; approved final wording is TODO.
+          description: Advice to see a specialist, by risk level or low confidence, in the requested language.
         disclaimer:
           type: string
-          description: Fixed non-diagnostic disclaimer required in every diagnosis response.
+          description: Fixed non-diagnostic disclaimer in the requested language.
           example: preliminary result, not a medical diagnosis
 
     Error:
