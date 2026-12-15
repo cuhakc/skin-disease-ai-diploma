@@ -1,6 +1,6 @@
 # 09 — Project management and risks
 
-**Status (December 2026):** updated for the readiness stage. YouTrack project: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Readiness-stage tasks DIP-14…DIP-35 are listed below and in `docs/youtrack/DIP-tasks-readiness.csv` (import file).
+**Status (December 2026):** updated for the readiness stage. YouTrack project: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Readiness-stage tasks are listed below with their Git IDs DIP-14…DIP-35 (used in branches and commits); in YouTrack they are **DIP-19…DIP-40** (YouTrack ID = Git ID + 5, full mapping in `docs/youtrack/README.md`).
 
 **Assessment use:** Git and YouTrack workflow, responsibilities, milestones, risks, dependencies, and supervision evidence.
 
@@ -83,6 +83,8 @@ Ratings: draft team assessment, December 2026 (L = low, M = medium, H = high).
 | Supervisor sign-off | Review time with Akerke Akanova | Team; TODO |
 
 ## Readiness-stage tasks (December 2026 – February 2027)
+
+IDs in this table are Git IDs; YouTrack issue = Git ID + 5 (e.g. DIP-14 → [DIP-19](https://cuhakc.youtrack.cloud/issue/DIP-19)).
 
 Each task has result, description, assignee, priority, due date, definition of done, evidence and status, as required by section 2.5.2 of the guidelines. Full text: `docs/youtrack/DIP-tasks-readiness.csv`. Import: `docs/youtrack/README.md`.
 

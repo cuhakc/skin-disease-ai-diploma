@@ -16,13 +16,13 @@ Repository version: tag `v0.2.0-readiness`. Team: Sultan Agibaev (backend), Arma
 | Core functionality implemented | Done | register with consent → upload photo → model result with probabilities, recommendation, disclaimer → history → delete |
 | Demonstration of an intermediate version | Ready | Demo script in section 4; screenshots from the running system |
 | Justification of chosen technologies | Done | `docs/04`: 5 decisions with weighted criteria, all locked |
-| Version control, tracker, documentation (section 2.5.2) | Done | Task branches merged per owner, commits under own identity; YouTrack tasks DIP-14…DIP-35 with result, assignee, priority, due date, definition of done, evidence, status (`docs/09`, `docs/youtrack/`); README, deployment guide, API description, licences, limitations, test materials, release tag |
+| Version control, tracker, documentation (section 2.5.2) | Done | Task branches merged per owner, commits under own identity; YouTrack tasks DIP-19…DIP-40 (Git IDs DIP-14…DIP-35) with result, assignee, priority, due date, definition of done, evidence, status (`docs/09`, `docs/youtrack/`); README, deployment guide, API description, licences, limitations, test materials, release tag |
 | Testing (section 2.5.3) | Done for this stage | `docs/08` test report: 31 test cases; backend 37 tests (SQLite + PostgreSQL, 92 % coverage), mobile 16, ML 8 |
 | Academic integrity, AI disclosure (section 3.2) | Done | `docs/11-ai-usage.md`; new references verified (`docs/02`) |
 
 ## 2. Engineering contribution per member
 
-| Member | Implemented in this stage | YouTrack | Commits |
+| Member | Implemented in this stage | Git task IDs (YouTrack = +5) | Commits |
 |--------|---------------------------|----------|---------|
 | Sultan Agibaev | FastAPI backend (auth with consent, upload validation with EXIF stripping, owner-only access, deletion, localisation, rate limiting), PostgreSQL schema and migration, Docker/Compose, backend tests, architecture v1.0 and 6 diagrams, requirements v1.0, OpenAPI v0.2.0, test report, latency measurement, readiness report | DIP-14…DIP-20, DIP-32 | `git log --author=agibaevboysultan` |
 | Arman Myrzakeldy Uly | Dataset preparation and de-duplication, lesion-level split, baseline, fine-tuned and calibrated MobileNetV3-Large, evaluation with confidence intervals, ONNX export and integration contract, model card, ML diagram, new references | DIP-21…DIP-24 | `git log --author=thefraze2007` |
@@ -76,6 +76,9 @@ Conditions: `backend/scripts/measure_latency.py`, sequential requests over loopb
 8. Show `ml/reports/REPORT.md`, the diagrams and the YouTrack board.
 
 ## 5. Limitations and next steps (not hidden)
+
+Task IDs in this report are Git IDs; YouTrack issue = Git ID + 5.
+
 
 | Limitation | Impact | Next step (YouTrack) |
 |------------|--------|----------------------|
