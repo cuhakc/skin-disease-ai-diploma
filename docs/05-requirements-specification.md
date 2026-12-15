@@ -14,6 +14,7 @@
 | FR-12 (low-confidence result) added | The result must not look certain when the model is not; derived from FR-06 and literature [6], [15] |
 | FR-13 (localised API wording) added | Disclaimer and recommendation must appear in RU/KK/EN (NFR-05) |
 | FR-14 (photo-quality warning) added | UX Screen 2 state "too dark / blurry"; evaluation plan in `docs/08` |
+| FR-15 (high-risk referral rule) added | Top-1 class alone gave high-risk recall 0.760 on test; the sum-of-probabilities rule with a validation-chosen threshold gives 0.839 (`ml/reports/REPORT.md`) |
 | NFR-06 (security controls), NFR-07 (maintainability / test coverage) added | Security table in `docs/06` and pre-defence requirement for test materials |
 | JWT lifetime fixed at 60 minutes | v0.1 TODO |
 
@@ -52,6 +53,7 @@ Status: **Done** = implemented and covered by an automated test; **Partial** = i
 | FR-11 | Delete one result or the whole account | Must | `DELETE /diagnoses/{id}` and `DELETE /users/me` → 204; the row(s), consents and image file(s) are removed immediately; afterwards the record returns 404 and the token returns 401. | `test_delete_record_removes_row_and_file`, `test_delete_account_removes_everything`; widget tests | Sultan / Almukhammed | Done (hard delete). Backup retention TBC when hosting is chosen |
 | FR-12 | Low-confidence result is flagged | Should | If the top probability is < 0.5, `low_confidence=true`, the recommendation tells the user not to rely on the result, and the app shows a "Low confidence" chip. | `test_low_confidence_gives_stronger_recommendation`; widget test | Sultan / Almukhammed | Done. Threshold 0.5 is a draft value TBC after phone-photo evaluation |
 | FR-13 | Localised disclaimer and recommendation from the API | Should | `Accept-Language: ru` / `kk` / other → wording in RU / KK / EN. | `test_localised_wording`, `test_pick_language` | Sultan | Done |
+| FR-15 | High-risk referral rule | Should | If P(mel)+P(bcc)+P(akiec) ≥ 0.35, the recommendation uses the high-risk wording even when the top class is benign; the response exposes `high_risk_probability`. Threshold chosen on validation data for ≥ 0.85 validation sensitivity; on test: sensitivity 0.839, specificity 0.749 (`ml/reports/REPORT.md`). | `test_referral_rule_overrides_benign_top_class`, `test_benign_result_below_referral_threshold` | Arman / Sultan | Done. Threshold TBC with supervisor / medical expert |
 | FR-14 | Photo-quality warning before upload | Could | The app warns (does not block) when the photo is too dark (mean luminance < 50/255) or blurry (Laplacian variance < 40). | `photo_quality_test.dart` | Almukhammed | Done. Thresholds are heuristics, not validated |
 
 ## Non-functional requirements
@@ -71,7 +73,7 @@ Status: **Done** = implemented and covered by an automated test; **Partial** = i
 | Requirement | Design artefact | Code | Tests |
 |-------------|-----------------|------|-------|
 | FR-01 | `sequence-auth.puml`, ER `consents` | `backend/app/routers/auth.py`, `mobile/lib/screens/login_screen.dart` | `test_auth.py`, `widget_flow_test.dart` |
-| FR-02, FR-03, FR-12 | `sequence-analyze.puml`, `state-diagnosis.puml` | `backend/app/routers/diagnoses.py`, `images.py`, `services.py`; `capture_screen.dart` | `test_diagnoses.py` |
+| FR-02, FR-03, FR-12, FR-15 | `sequence-analyze.puml`, `state-diagnosis.puml` | `backend/app/routers/diagnoses.py`, `images.py`, `services.py`; `capture_screen.dart` | `test_diagnoses.py` |
 | FR-04, FR-06, FR-07, FR-13, NFR-05 | `class-backend.puml` (`Catalogue`, `to_out`) | `backend/app/services.py`, `catalogue.py`; `result_screen.dart` | `test_diagnoses.py`, `widget_flow_test.dart`, `strings_test.dart` |
 | FR-05, FR-11 | `state-diagnosis.puml` | `diagnoses.py`, `users.py`; `history_screen.dart`, `profile_screen.dart` | `test_diagnoses.py`, `widget_flow_test.dart` |
 | FR-08 | — | `mobile/lib/l10n/strings.dart` | `strings_test.dart` |

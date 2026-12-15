@@ -446,7 +446,7 @@ components:
 
     Diagnosis:
       type: object
-      required: [id, created_at, predicted_class, confidence, probabilities, model_version, low_confidence, recommendation, disclaimer]
+      required: [id, created_at, predicted_class, confidence, probabilities, model_version, low_confidence, high_risk_probability, recommendation, disclaimer]
       properties:
         id:
           type: string
@@ -476,6 +476,12 @@ components:
         model_version:
           type: string
           description: Inference model version identifier (values starting with "mock" are test-only).
+        high_risk_probability:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Sum of the probabilities of the high-risk classes (mel, bcc, akiec). If it is at least the referral threshold (0.35, draft, chosen on validation data), the recommendation uses the high-risk wording even when the top class is benign (FR-15).
         low_confidence:
           type: boolean
           description: True when the top probability is below the configured threshold (0.5); the recommendation then advises not to rely on the result (FR-12).

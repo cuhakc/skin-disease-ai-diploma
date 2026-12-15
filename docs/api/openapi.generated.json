@@ -740,6 +740,12 @@
             "type": "boolean",
             "title": "Low Confidence"
           },
+          "high_risk_probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "High Risk Probability"
+          },
           "recommendation": {
             "type": "string",
             "title": "Recommendation"
@@ -758,6 +764,7 @@
           "probabilities",
           "model_version",
           "low_confidence",
+          "high_risk_probability",
           "recommendation",
           "disclaimer"
         ],

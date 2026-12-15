@@ -14,8 +14,9 @@ Deleted --> [*]
 Rejected --> [*]
 Unavailable --> [*]
 note right of Stored
-  low_confidence = top probability < 0.5
-  (draft threshold, config/classes.json)
+  low_confidence = top probability < 0.5;
+  referral if P(mel)+P(bcc)+P(akiec) >= 0.35
+  (draft thresholds, config/classes.json)
 end note
 note right of Deleted
   Row and image file removed immediately
