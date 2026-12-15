@@ -1,0 +1,11 @@
+{
+  "onnx_file": "ml/models/skin_mnv3.onnx",
+  "size_mb": 16.83,
+  "sha256": "9ec764d4d197012031af5df1247d00c175502af300e7e28c256c4b8911bbe6ef",
+  "parity_max_abs_prob_diff_32_test_images": 2.1457672119140625e-06,
+  "cpu_latency_ms_batch1": {
+    "median": 5.515949500022543,
+    "p95": 5.755101299837406
+  },
+  "latency_conditions": "ONNX Runtime CPU, cloud VM with 2 vCPU, 50 runs after 5 warm-up; not a phone measurement (NFR-01 phone latency still TODO)"
+}

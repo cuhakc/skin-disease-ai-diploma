@@ -110,3 +110,9 @@ Thumbs.db
 *.db
 *.sqlite
 *.sqlite3
+
+# The deployed model is versioned on purpose (small, needed for reproducible demo)
+!ml/models/*.onnx
+# Local runtime data
+backend/uploads/
+uploads/

@@ -29,7 +29,7 @@ Known mismatch: [3] is dermatoscopic and pigmented-lesion only, while users will
 | Class list | Map each dataset's labels to one project class list (planned 5–10 classes). Classes that cannot be mapped are excluded, not merged silently. | List TODO(Arman), pending supervisor (`docs/10`) |
 | Metrics | Per-class recall (sensitivity), precision, F1; confusion matrix; macro and balanced accuracy; specificity for high-risk classes; AUROC per class (one-vs-rest) with bootstrap confidence intervals taken over patients; calibration (reliability curve, ECE) because probabilities are shown to the user (FR-04). Accuracy is never reported alone because of class imbalance. | Thresholds TODO |
 | Primary metric | Recall for high-risk classes. A missed high-risk lesion is the costly error. Specificity is reported next to it to show the cost (unnecessary referrals). | High-risk list TODO(Arman) with supervisor or medical expert |
-| Split | Patient-level split into train, validation and test: all images of a patient go to one subset. If a dataset has no patient ID, use the lesion ID. If it has neither, the leak-free guarantee is impossible: state this as a limitation and label that dataset's test numbers accordingly. Split first, merge datasets after. Fixed seed; split files stored in the repository. | Protocol written; apply when data is downloaded |
+| Split | Patient-level split into train, validation and test: all images of a patient go to one subset. If a dataset has no patient ID, use the lesion ID (applied: HAM10000 has only lesion IDs). If it has neither, the leak-free guarantee is impossible: state this as a limitation and label that dataset's test numbers accordingly. Split first, merge datasets after. Fixed seed; split files stored in the repository. | Protocol written; apply when data is downloaded |
 | Test discipline | Test set used once per reported experiment; hyperparameters chosen on validation only. Every reported number records code commit, seed, split file and date. | Rule |
 | Baseline | A simple baseline (for example a linear classifier on features of a frozen pretrained backbone) is compared with the fine-tuned compact CNN chosen in `docs/04`, to show what fine-tuning adds. | Baseline definition TODO |
 | Class imbalance | Report per-class numbers; use weighted loss or resampling and say which. | TODO |
@@ -37,6 +37,32 @@ Known mismatch: [3] is dermatoscopic and pigmented-lesion only, while users will
 | Skin-tone reporting | Report metrics by Fitzpatrick group where labels exist ([7], [9]); at least I–III versus IV–VI, as in [14]. | Planned |
 | On-device measurements | Model size, latency on at least one mid-range phone, and recall before and after compression (links to deployment decision in `docs/04`). | TODO: measure |
 | Explainability check | If Grad-CAM [2] is shown on the result screen, check on a sample of images that highlighted regions are on the lesion, and report failures. | Planned |
+
+### Results (15 December 2026, Arman)
+
+Applied to HAM10000 [3] only; Fitzpatrick 17k [7] and DDI [9] are planned (DIP-25). Full report: `ml/reports/REPORT.md`; raw numbers: `ml/reports/*.json`.
+
+| Plan item | What was done |
+|-----------|---------------|
+| Class list | 7 HAM10000 classes (`config/classes.json`); high risk = mel, bcc, akiec. Supervisor approval pending |
+| Split | Lesion-level stratified split (no patient ID in HAM10000), seed 42, committed in `ml/splits/` |
+| Baseline | Frozen ImageNet MobileNetV3-Large features + logistic regression (C on validation) |
+| Model | MobileNetV3-Large fine-tuned 10 epochs at 192 px; epoch 4 selected on validation; temperature 0.890 |
+| Imbalance | Class weights ∝ 1/√frequency in the loss; baseline `class_weight=balanced` |
+| Test discipline | Test split evaluated once per experiment, after selection |
+
+| Test metric (n = 1,431) | Baseline | Fine-tuned |
+|-------------------------|----------|-----------|
+| Balanced accuracy | 0.599 | 0.666 |
+| Macro F1 | 0.497 | 0.599 |
+| Macro AUROC | 0.907 | 0.897 |
+| High-risk recall (top-1) | 0.746 | 0.760 |
+| High-risk specificity (top-1) | 0.814 | 0.815 |
+| ECE (top-1) | 0.055 | 0.017 |
+
+Referral rule (FR-15): t = 0.35 chosen on validation for ≥ 0.85 validation sensitivity; on test sensitivity 0.839, specificity 0.749, 36.5 % of photos flagged.
+
+Not done yet: phone-photo set, skin-tone stratification, on-device size/latency on a phone, Grad-CAM check, several seeds.
 
 ### Threshold dependencies
 
