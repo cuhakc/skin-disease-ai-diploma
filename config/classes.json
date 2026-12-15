@@ -1,0 +1,41 @@
+{
+  "taxonomy_version": "ham10000-7-v1",
+  "source": "HAM10000 diagnostic categories (Tschandl et al., 2018), see docs/02 [3]",
+  "review_status": "Draft taxonomy proposed by the AI module owner; supervisor/medical review pending (docs/10). RU/KK names need native-speaker and clinical review.",
+  "risk_levels": {
+    "high": "Malignant or pre-malignant category in the source dataset; the app strongly recommends a prompt specialist visit.",
+    "low": "Benign category in the source dataset; the app still recommends a specialist visit for any change or concern."
+  },
+  "classes": [
+    {"id": 1, "code": "akiec", "name_en": "Actinic keratosis / intraepithelial carcinoma (Bowen's disease)", "name_ru": "Актинический кератоз / интраэпителиальная карцинома (болезнь Боуэна)", "name_kk": "Актиникалық кератоз / интраэпителиалды карцинома (Боуэн ауруы)", "risk_level": "high"},
+    {"id": 2, "code": "bcc", "name_en": "Basal cell carcinoma", "name_ru": "Базальноклеточная карцинома", "name_kk": "Базальды жасушалы карцинома", "risk_level": "high"},
+    {"id": 3, "code": "bkl", "name_en": "Benign keratosis-like lesion", "name_ru": "Доброкачественное кератозоподобное образование", "name_kk": "Қатерсіз кератоз тәрізді түзіліс", "risk_level": "low"},
+    {"id": 4, "code": "df", "name_en": "Dermatofibroma", "name_ru": "Дерматофиброма", "name_kk": "Дерматофиброма", "risk_level": "low"},
+    {"id": 5, "code": "mel", "name_en": "Melanoma", "name_ru": "Меланома", "name_kk": "Меланома", "risk_level": "high"},
+    {"id": 6, "code": "nv", "name_en": "Melanocytic nevus", "name_ru": "Меланоцитарный невус", "name_kk": "Меланоцитарлық невус", "risk_level": "low"},
+    {"id": 7, "code": "vasc", "name_en": "Vascular lesion", "name_ru": "Сосудистое образование", "name_kk": "Тамырлық түзіліс", "risk_level": "low"}
+  ],
+  "recommendations": {
+    "high": {
+      "en": "This category can be serious. Please see a dermatologist soon for an in-person examination.",
+      "ru": "Эта категория может быть серьёзной. Пожалуйста, в ближайшее время обратитесь к дерматологу для очного осмотра.",
+      "kk": "Бұл санат күрделі болуы мүмкін. Жақын арада дерматологқа көрінуіңізді өтінеміз."
+    },
+    "low": {
+      "en": "This category is usually benign, but only a doctor can confirm it. See a dermatologist if the spot changes, bleeds, itches or worries you.",
+      "ru": "Эта категория обычно доброкачественная, но подтвердить это может только врач. Обратитесь к дерматологу, если образование меняется, кровоточит, зудит или беспокоит вас.",
+      "kk": "Бұл санат әдетте қатерсіз, бірақ оны тек дәрігер растай алады. Түзіліс өзгерсе, қанаса, қышыса немесе мазаласа, дерматологқа көріну керек."
+    },
+    "low_confidence": {
+      "en": "The model is not confident about this photo. Please see a dermatologist rather than relying on this result.",
+      "ru": "Модель не уверена в результате по этому фото. Пожалуйста, обратитесь к дерматологу и не полагайтесь на этот результат.",
+      "kk": "Модель бұл фото бойынша нәтижеге сенімді емес. Осы нәтижеге сүйенбей, дерматологқа көрініңіз."
+    }
+  },
+  "disclaimer": {
+    "en": "preliminary result, not a medical diagnosis",
+    "ru": "предварительный результат, не является медицинским диагнозом",
+    "kk": "алдын ала нәтиже, медициналық диагноз емес"
+  },
+  "low_confidence_threshold": 0.5
+}
