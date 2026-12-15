@@ -1,6 +1,6 @@
 # 08 — Verification and evaluation plan
 
-**Status:** model-evaluation plan written (24 October 2026); API/UI plan unchanged. **No fake metrics.** Thresholds to be confirmed.
+**Status (December 2026):** plan from October kept; **test report added** (section "Test report — readiness stage"): automated API, mobile and ML tests with results, and the first measured model results. **No fake metrics:** every number below comes from a logged run. Numeric acceptance thresholds for the model are still to be agreed with the supervisor.
 
 **Assessment use:** how the model, API, and UI will be checked (including leakage-aware splits and phone-photo evaluation).
 
@@ -53,7 +53,7 @@ No numeric target is fixed. The recall threshold for high-risk classes and the d
 
 TODO(team): fix numbers after the first measured baseline and the supervisor's reply.
 
-## API / UI test plan (later)
+## API / UI test plan
 
 | Area | What will be tested | Method |
 |------|---------------------|--------|
@@ -74,3 +74,68 @@ TODO: device list, lighting, distance, image resolution, software versions. Empt
 ## Acceptance for diploma (software)
 
 TODO(team): distinguish “works as decision support demo” from any clinical claim. Clinical validation is **out of scope** unless a sourced protocol exists.
+
+
+## Test report — readiness stage (15 December 2026)
+
+### Environment
+
+| Item | Value |
+|------|-------|
+| Host | Cloud VM, Linux x86-64, 2 vCPU, 8 GB RAM, no GPU |
+| Backend | Python 3.13, FastAPI 0.168, SQLAlchemy 2.1, pytest 9.1; databases: SQLite (default) and PostgreSQL 16.11 |
+| Mobile | Flutter 3.50.3, Dart 3.14.3, `flutter test` (widget tests with a fake HTTP backend) |
+| ML | PyTorch 2.15 (CPU), timm 1.0.32, scikit-learn 1.9.1, ONNX Runtime 1.29 |
+
+### Summary
+
+| Suite | Command | Tests | Result | Notes |
+|-------|---------|-------|--------|-------|
+| Backend unit + integration | `cd backend && pytest --cov=app` | 35 | 35 passed | statement coverage **92 %** (669 statements, 53 missed) |
+| Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql+psycopg://… pytest` | 35 | 35 passed | same suite, real PostgreSQL |
+| Migration | `alembic upgrade head && alembic check` on PostgreSQL 16 | — | OK | no drift between models and migration |
+| Backend lint | `ruff check .` | — | no issues | |
+| Mobile | `flutter analyze && flutter test` | 16 | 16 passed | analyzer: no issues |
+| ML unit tests | `cd ml && pytest` | 8 | 8 passed | split leakage, metrics, ECE, bootstrap, preprocessing parity |
+| OpenAPI | `openapi-spec-validator docs/api/openapi.yaml` | — | valid | |
+
+### Test cases (requirement → test → expected → actual)
+
+| TC | Requirement | Pre-condition / input | Expected | Actual | Automated test |
+|----|-------------|-----------------------|----------|--------|----------------|
+| TC-01 | FR-01 | register with consent=true | 201; user + consent row with type, policy version, timestamp; password stored as Argon2id | as expected | `test_register_stores_user_and_consent` |
+| TC-02 | FR-01 | register with consent=false | 422 `consent_required`; no user row | as expected | `test_register_without_consent_is_rejected_422` |
+| TC-03 | FR-01 | same e-mail in other case | 409 `email_taken` | as expected | `test_register_duplicate_email_409_case_insensitive` |
+| TC-04 | FR-01 | wrong password; unknown e-mail | 401 `invalid_credentials` for both | as expected | `test_login_wrong_password_and_unknown_user_401` |
+| TC-05 | FR-01, NFR-06 | expired token; token signed with another key | 401 | as expected | `test_expired_token_rejected`, `test_token_signed_with_other_key_rejected` |
+| TC-06 | FR-01 (UI) | registration form without consent | "Create account" disabled; enabled after ticking | as expected | widget: `register requires consent` |
+| TC-07 | FR-02 | JPEG and PNG upload | 201 | as expected | `test_upload_returns_full_result_with_disclaimer`, `test_png_accepted` |
+| TC-08 | FR-02 | GIF declared as GIF; GIF declared as JPEG | 415 | as expected | `test_unsupported_type_415`, `test_declared_jpeg_but_actually_gif_415` |
+| TC-09 | FR-02 | random bytes; empty file; 10×10 px | 422 `invalid_image` | as expected | `test_garbage_bytes_422`, `test_empty_file_422`, `test_too_small_image_422` |
+| TC-10 | FR-02 | file larger than the limit | 413 `payload_too_large` | as expected | `test_over_limit_413` |
+| TC-11 | NFR-02 | JPEG with EXIF Make + GPS | stored image has no EXIF | as expected | `test_exif_and_gps_are_stripped` |
+| TC-12 | FR-03 | model not loaded | 503 `inference_unavailable` | as expected | `test_inference_unavailable_503` |
+| TC-13 | FR-04, FR-06, FR-07 | valid upload | 7 probabilities summing to 1; predicted class = arg-max; recommendation non-empty; disclaimer present | as expected | `test_upload_returns_full_result_with_disclaimer` |
+| TC-14 | FR-12 | flat probabilities (max 1/7) | `low_confidence=true`, "not confident" recommendation; app shows chip | as expected | `test_low_confidence_gives_stronger_recommendation`; widget `low-confidence result is labelled` |
+| TC-15 | FR-13, NFR-05 | `Accept-Language: ru-RU`, `kk` | Russian / Kazakh disclaimer | as expected | `test_localised_wording` |
+| TC-16 | FR-05 | user A 3 uploads, user B 1 upload | A sees exactly own 3, newest first; paging works; limit=0 → 422 | as expected | `test_history_lists_only_own_records_newest_first` |
+| TC-17 | FR-05, NFR-02 | B requests A's record / image / delete; random UUID | 404 for all; A's record intact | as expected | `test_foreign_and_missing_records_return_404` |
+| TC-18 | FR-11 | delete one record | 204; record 404; image file removed | as expected | `test_delete_record_removes_row_and_file`; widget `history … deletion` |
+| TC-19 | FR-11 | delete account with 2 records | 204; token → 401; users/consents/records tables empty; no files | as expected | `test_delete_account_removes_everything`; widget `account deletion signs the user out` |
+| TC-20 | FR-09 | GET /classes | 7 classes, 3 languages, risk high = {mel, bcc, akiec} | as expected | `test_classes_catalogue` |
+| TC-21 | FR-10 | GET /users/me without / with token | 401 / 200 own profile | as expected | `test_users_me_*` |
+| TC-22 | NFR-03 | GET /health without token | 200, status ok, inference state | as expected | `test_health_is_public` |
+| TC-23 | NFR-06 | 5 wrong logins with limit 3 | 401, 401, 401, 429, 429 + `Retry-After` | as expected | `test_login_rate_limit` |
+| TC-24 | NFR-06 | any response | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` | as expected | `test_security_headers` |
+| TC-25 | FR-08 | strings in RU, KK, EN | identical key sets, no empty strings | as expected | `strings_test.dart` |
+| TC-26 | FR-08 | switch language to Kazakh in Profile | tab labels change to Kazakh | as expected | widget `history empty state, then language switch` |
+| TC-27 | FR-14 | very dark image; flat image; textured image | dark → warning; flat → blur warning; textured → no warning | as expected | `photo_quality_test.dart` |
+| TC-28 | — (session) | stored token expired on app start | token removed; sign-in screen | as expected | widget `expired token on start falls back to sign-in` |
+| TC-29 | NFR-04 | committed split files | 10,015 images; no lesion in two subsets | as expected | `ml/tests/test_ml.py::test_committed_split_files_have_no_lesion_overlap` |
+| TC-30 | NFR-04 | training vs server preprocessing | max difference < 0.05 per pixel after normalisation; ONNX vs PyTorch probability difference reported by the exporter | as expected | `test_eval_transform_matches_backend_numpy_preprocessing`; `ml/reports/export_report.json` |
+
+Not automated yet: end-to-end test on a physical phone (manual demo, see `docs/12`), usability test (DIP-31), availability over time (DIP-35).
+
+### Measurement conditions (NFR-01)
+
+Server-side latency is measured with `backend/scripts/measure_latency.py`: sequential requests from the same host (loopback), HAM10000 test images (JPEG 320×240, ≈ 20–40 KB), Uvicorn single worker, ONNX Runtime CPU with 2 threads on the 2-vCPU VM. Phone-side and mobile-network latency are not measured yet.
