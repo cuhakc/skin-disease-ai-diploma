@@ -117,8 +117,8 @@ TODO(team): distinguish “works as decision support demo” from any clinical c
 
 | Suite | Command | Tests | Result | Notes |
 |-------|---------|-------|--------|-------|
-| Backend unit + integration | `cd backend && pytest --cov=app` | 35 | 35 passed | statement coverage **92 %** (669 statements, 53 missed) |
-| Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql+psycopg://… pytest` | 35 | 35 passed | same suite, real PostgreSQL |
+| Backend unit + integration | `cd backend && pytest --cov=app` | 37 | 37 passed | statement coverage **92 %** (679 statements, 52 missed) |
+| Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql+psycopg://… pytest` | 37 | 37 passed | same suite, real PostgreSQL |
 | Migration | `alembic upgrade head && alembic check` on PostgreSQL 16 | — | OK | no drift between models and migration |
 | Backend lint | `ruff check .` | — | no issues | |
 | Mobile | `flutter analyze && flutter test` | 16 | 16 passed | analyzer: no issues |
@@ -142,7 +142,8 @@ TODO(team): distinguish “works as decision support demo” from any clinical c
 | TC-11 | NFR-02 | JPEG with EXIF Make + GPS | stored image has no EXIF | as expected | `test_exif_and_gps_are_stripped` |
 | TC-12 | FR-03 | model not loaded | 503 `inference_unavailable` | as expected | `test_inference_unavailable_503` |
 | TC-13 | FR-04, FR-06, FR-07 | valid upload | 7 probabilities summing to 1; predicted class = arg-max; recommendation non-empty; disclaimer present | as expected | `test_upload_returns_full_result_with_disclaimer` |
-| TC-14 | FR-12 | flat probabilities (max 1/7) | `low_confidence=true`, "not confident" recommendation; app shows chip | as expected | `test_low_confidence_gives_stronger_recommendation`; widget `low-confidence result is labelled` |
+| TC-14 | FR-12 | top probability 0.45, high-risk sum 0.10 | `low_confidence=true`, "not confident" recommendation; app shows chip | as expected | `test_low_confidence_gives_stronger_recommendation`; widget `low-confidence result is labelled` |
+| TC-31 | FR-15 | top class nv 0.60 with mel+bcc = 0.38; second case high-risk sum 0.15 | first: high-risk recommendation, `high_risk_probability` 0.38; second: benign wording | as expected | `test_referral_rule_overrides_benign_top_class`, `test_benign_result_below_referral_threshold` |
 | TC-15 | FR-13, NFR-05 | `Accept-Language: ru-RU`, `kk` | Russian / Kazakh disclaimer | as expected | `test_localised_wording` |
 | TC-16 | FR-05 | user A 3 uploads, user B 1 upload | A sees exactly own 3, newest first; paging works; limit=0 → 422 | as expected | `test_history_lists_only_own_records_newest_first` |
 | TC-17 | FR-05, NFR-02 | B requests A's record / image / delete; random UUID | 404 for all; A's record intact | as expected | `test_foreign_and_missing_records_return_404` |
@@ -164,4 +165,11 @@ Not automated yet: end-to-end test on a physical phone (manual demo, see `docs/1
 
 ### Measurement conditions (NFR-01)
 
-Server-side latency is measured with `backend/scripts/measure_latency.py`: sequential requests from the same host (loopback), HAM10000 test images (JPEG 320×240, ≈ 20–40 KB), Uvicorn single worker, ONNX Runtime CPU with 2 threads on the 2-vCPU VM. Phone-side and mobile-network latency are not measured yet.
+Server-side latency is measured with `backend/scripts/measure_latency.py`: 30 sequential requests from the same host (loopback), Uvicorn single worker, SQLite, ONNX Runtime CPU with 2 threads on the 2-vCPU VM, model `mnv3l-ham7-v0.1`. Two inputs: HAM10000 test JPEGs 320×240 (17–24 KB) and phone-size JPEGs 4000×3000 (2.5–2.6 MB, upscaled test images with added noise to reach realistic file size).
+
+| Input | Median | p95 | Max |
+|-------|--------|-----|-----|
+| 320×240, 17–24 KB | 0.017 s | 0.028 s | 0.047 s |
+| 4000×3000, 2.5–2.6 MB | 0.233 s | 0.250 s | 0.331 s |
+
+NFR-01 server criterion (p95 ≤ 2 s for 1–3 MB) is met under these conditions. Phone-side and mobile-network latency are not measured yet.
