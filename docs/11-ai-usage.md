@@ -30,3 +30,13 @@ Required by section 3.2 of the AITU guidelines (transparency of AI use).
 ## Responsibility
 
 The team members remain responsible for the content, correctness and justification of all materials. This file must be updated whenever AI tools are used again.
+
+## PA2, 22 December 2026
+
+| Item | Value |
+|------|-------|
+| Tool | Claude (Anthropic), model Claude Opus 5.6, Claude app with a code workspace |
+| Used for | Compiling the PA2 report; drafting FR-16, FR-17, NFR-08, NFR-09, ADR texts, effort estimates, risk probabilities and costs; usability test plan and the PA2 part of `docs/07`; reading sources on standards, law and prices; `backend/tests/test_onnx_engine.py`; use-case diagram; running tests and latency |
+| To be checked by the team | Every estimate, probability, cost and new requirement; each owner confirms own items before submission |
+
+Key prompts: `docs/ai-log.md`.
