@@ -108,3 +108,31 @@ Russian (RU, default), Kazakh (KK) and English (EN). All strings are in `mobile/
 ## Usability evaluation
 
 Planned method: (1) heuristic evaluation by the team with Nielsen's 10 heuristics; (2) task-based test with 5 volunteers (adults, consent): register, analyse a test image, find the result in history, delete it; record task success, time and SUS questionnaire. Status: TODO for the January stage. No results are claimed.
+
+## PA2 update (22 December 2026)
+
+### Coverage of the main scenarios
+
+| Scenario | Screens | Screenshot | What prevents an error |
+|---|---|---|---|
+| First use | Sign-in → registration | `03_register_consent_on_ru.png` | Button stays disabled without consent |
+| Analysis | Capture → preview | `04_capture_ru.png`, `05_preview_ru.png` | Dark/blur warning; > 10 MB blocked on the phone |
+| Reading the result | Result | `06_result_1_ru.png`, `07_result_1_probabilities_ru.png` | Disclaimer above the result; risk shown by icon and text |
+| Control of data | History, Profile | `08_history_ru.png`, `10_profile_ru.png` | Confirmation before deletion |
+
+### New screen states (planned, PB-15, not implemented)
+
+| State | Trigger | What the user sees | Requirement |
+|---|---|---|---|
+| Photo not recognised | API reports that the photo is not a skin lesion | Message, capture tips, "Retake"; no class and no probabilities | FR-16 |
+| AI notice | Before the first upload after registration | Short text that an AI model makes the assessment, link to "About AI", "I understand" | NFR-09 |
+| Consent withdrawn | Profile → withdraw consent | Explanation of the effect, confirmation; Analyze tab is blocked, History stays readable | FR-17 |
+| Objection | Result → "I disagree with automated processing" | Short form, confirmation with the answer time (3 working days) | FR-17 |
+
+The response format for the first state is agreed with Arman and Sultan on the first day of Sprint 4.
+
+### Finding from the PA2 check
+
+The privacy notice (`privacyBody`) says that photos are sent over an encrypted connection. The local demo uses plain HTTP, so this sentence is true only after TLS is set up (PB-07). Until then the app is used with test images on a local network only.
+
+Usability test and language review: [`pa2/usability-test-plan.md`](pa2/usability-test-plan.md).
