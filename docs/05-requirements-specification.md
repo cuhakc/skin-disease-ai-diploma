@@ -1,9 +1,20 @@
 # 05 — Requirements specification
 
-**Version:** 1.0 (readiness stage, December 2026). Previous version: 0.1 draft (tag `prob-period-1`).
+**Version:** 1.1 (PA2, 22 December 2026). Previous versions: 1.0 (tag `v0.2.0-readiness`), 0.1 draft (tag `prob-period-1`).
 **Status:** requirements are fixed for implementation and verified by the automated tests listed below. Supervisor approval is pending (see `docs/10`). Values that still need a supervisor or clinical decision are marked **TBC** with the reason.
 
 **Assessment use:** FR/NFR with MoSCoW priority, measurable acceptance criteria, verification method, owner, implementation status and evidence.
+
+## Changes v1.0 → v1.1 (PA2)
+
+| Change | Reason |
+|--------|--------|
+| FR-16 (not a skin lesion) added | PoC run on 22 December 2026: a synthetic noise picture was classified as `bcc` with probability 0.357 |
+| FR-17 (withdraw consent, object to automated processing) added | Law 94-V, Art. 19-1; `consents.revoked_at` exists but is unused |
+| NFR-08 (data location) and NFR-09 (AI transparency) added | Law 94-V, Art. 12; Law 230-VIII (`docs/pa2/standards-check.md`) |
+| NFR-04: target ≥ 0.80 high-risk sensitivity on the HAM10000 test split | Same value as PA1 objective O2; supervisor approval pending |
+
+The new requirements are proposals until the supervisor replies (`docs/10`). Remaining work: `docs/pa2/backlog.csv`.
 
 ## Changes since v0.1
 
@@ -54,6 +65,8 @@ Status: **Done** = implemented and covered by an automated test; **Partial** = i
 | FR-12 | Low-confidence result is flagged | Should | If the top probability is < 0.5, `low_confidence=true`, the recommendation tells the user not to rely on the result, and the app shows a "Low confidence" chip. | `test_low_confidence_gives_stronger_recommendation`; widget test | Sultan / Almukhammed | Done. Threshold 0.5 is a draft value TBC after phone-photo evaluation |
 | FR-13 | Localised disclaimer and recommendation from the API | Should | `Accept-Language: ru` / `kk` / other → wording in RU / KK / EN. | `test_localised_wording`, `test_pick_language` | Sultan | Done |
 | FR-15 | High-risk referral rule | Should | If P(mel)+P(bcc)+P(akiec) ≥ 0.35, the recommendation uses the high-risk wording even when the top class is benign; the response exposes `high_risk_probability`. Threshold chosen on validation data for ≥ 0.85 validation sensitivity; on test: sensitivity 0.839, specificity 0.749 (`ml/reports/REPORT.md`). | `test_referral_rule_overrides_benign_top_class`, `test_benign_result_below_referral_threshold` | Arman / Sultan | Done. Threshold TBC with supervisor / medical expert |
+| FR-16 | Recognise a photo that is not a skin lesion | Should | On ≥ 100 non-skin images, ≥ 90 % get "not recognised" and no class; ≤ 5 % of HAM10000 test images are rejected. | TC-33 (planned) | Arman / Almukhammed | Planned (PB-13, PB-15) |
+| FR-17 | Withdraw consent and object to automated processing | Should | Withdrawal sets `revoked_at` and blocks new analyses (403); an objection is stored with a time and answered within 3 working days. | TC-35 (planned) | Sultan / Almukhammed | Planned (PB-10, PB-15) |
 | FR-14 | Photo-quality warning before upload | Could | The app warns (does not block) when the photo is too dark (mean luminance < 50/255) or blurry (Laplacian variance < 40). | `photo_quality_test.dart` | Almukhammed | Done. Thresholds are heuristics, not validated |
 
 ## Non-functional requirements
@@ -63,10 +76,12 @@ Status: **Done** = implemented and covered by an automated test; **Partial** = i
 | NFR-01 | Response time | Should | Server-side: p95 of `POST /diagnoses` ≤ 2 s for a 1–3 MB JPEG on the demo server (2 vCPU), measured over ≥ 30 requests. End-to-end on a phone over mobile network: target TBC. | Timed script `backend/scripts/measure_latency.py`; result in `docs/12` | Sultan / Arman | Partial: server measured; phone measurement TBC |
 | NFR-02 | Data protection | Must | Cross-user access → 404; passwords stored as Argon2id; images stored with random names outside the web root and without EXIF/GPS; secrets only from environment; no passwords/tokens/images in logs. | `test_foreign_and_missing_records_return_404`, `test_exif_and_gps_are_stripped`, `test_register_stores_user_and_consent`; design review `docs/06` | Sultan | Done for implemented controls; legal basis under Law 94-V [12] TBC with supervisor |
 | NFR-03 | Availability probe | Should | `GET /health` (no auth) returns `status: ok` and the inference state; used by the Docker health check. Availability target for a hosted deployment TBC. | `test_health_is_public`; Dockerfile `HEALTHCHECK` | Sultan | Partial: probe done; hosted monitoring TBC |
-| NFR-04 | Classification quality is reported, with high-risk recall as primary metric | Must | Per-class precision, recall, F1, specificity, AUROC, confusion matrix, ECE, high-risk recall/specificity with bootstrap 95% CI over lesions on a lesion-level test split; compared with a baseline. Numeric acceptance thresholds TBC with supervisor / medical expert. | `ml/reports/REPORT.md` | Arman | Partial: measured on HAM10000 (dermatoscopic); phone-photo evaluation and thresholds TBC |
+| NFR-04 | Classification quality is reported, with high-risk recall as primary metric | Must | Per-class precision, recall, F1, specificity, AUROC, confusion matrix, ECE, high-risk recall/specificity with bootstrap 95% CI over lesions on a lesion-level test split; compared with a baseline. High-risk sensitivity ≥ 0.80 on the test split (PA1 objective O2; approval by supervisor / medical expert pending). | `ml/reports/REPORT.md` | Arman | Partial: measured on HAM10000 (dermatoscopic); phone-photo evaluation and thresholds TBC |
 | NFR-05 | Consistent non-diagnostic wording | Must | Disclaimer and specialist recommendation on every result view and diagnosis response in RU/KK/EN. | API + widget tests, `strings_test.dart` | Team | Done; wording review TBC |
 | NFR-06 | Security controls | Must | Login and upload are rate-limited per client IP (defaults 10 and 20 per 60 s → 429 with `Retry-After`); JWT HS256 with 60-min expiry, expired or foreign-key tokens → 401; security headers `X-Content-Type-Options`, `X-Frame-Options`, `Cache-Control: no-store`; CORS restricted to configured origins. | `test_login_rate_limit`, `test_expired_token_rejected`, `test_token_signed_with_other_key_rejected`, `test_security_headers` | Sultan | Done. Limiter is per-instance (documented limitation) |
 | NFR-07 | Maintainability and reproducibility | Should | Backend statement coverage ≥ 80 %; `ruff` and `flutter analyze` report no issues; ML results reproducible from committed split files, seed and code commit; one-command start with Docker Compose. | `pytest --cov`, `ruff check`, `flutter analyze`; `docs/deployment.md` | Team | Done (coverage in `docs/08`) |
+| NFR-08 | Data location | Must before public release | Database, photos and backups are on servers in Kazakhstan; provider and data-centre address recorded. | TC-37 (planned) | Sultan | Planned (PB-07) |
+| NFR-09 | AI transparency | Must before public release | The user is told before the first upload that AI makes the assessment; risk class and technical file are in the repository. | TC-38 (planned) | Sultan / Almukhammed | Partial: Help screen exists (PB-03, PB-15) |
 
 ## Traceability
 

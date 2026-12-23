@@ -22,7 +22,7 @@ Task tracker: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Each task has
 
 | Part | Status | Evidence |
 |------|--------|----------|
-| Backend API (FastAPI + PostgreSQL) | All 11 endpoints of the contract implemented; auth with consent, upload validation, EXIF stripping, owner-only access, deletion, rate limiting | `backend/`, 37 tests (SQLite and PostgreSQL), coverage in `docs/08` |
+| Backend API (FastAPI + PostgreSQL) | All 11 endpoints of the contract implemented; auth with consent, upload validation, EXIF stripping, owner-only access, deletion, rate limiting | `backend/`, 44 tests (SQLite and PostgreSQL), coverage in `docs/08` |
 | AI model | MobileNetV3-Large fine-tuned on HAM10000 (lesion-level split), calibrated, exported to ONNX and served by the backend; compared with a frozen-feature baseline | `ml/reports/REPORT.md`, `ml/models/MODEL_CARD.md` |
 | Mobile app (Flutter) | 5 screens + profile, RU/KK/EN, works against the real backend | `mobile/`, 16 tests, `docs/screenshots/` |
 | Documentation | Requirements v1.0, architecture v1.0 with 10 diagrams, technology decisions locked, test report, readiness report | `docs/` |

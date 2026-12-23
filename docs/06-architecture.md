@@ -45,6 +45,8 @@ Hardware/schematic diagrams are not applicable (no hardware part).
 
 ## Architecture decisions (ADR summary)
 
+Full records with alternatives and trade-offs: [`docs/adr/`](adr/README.md). ADR-7 (referral rule) and ADR-8 (hosting in Kazakhstan, proposed) were added for PA2.
+
 | # | Decision | Alternatives | Reason |
 |---|----------|--------------|--------|
 | ADR-1 | Modular monolith API (one FastAPI service) with in-process ONNX inference | Separate inference service | Simplicity; same Python preprocessing as training; one deployable |
