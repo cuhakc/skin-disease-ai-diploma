@@ -1,0 +1,23 @@
+﻿ID,YouTrack,Item,Owner,Priority,Requirements,Sprint,Depends on,Acceptance
+PB-01,DIP-38,Send PA2 materials to the supervisor; record the reply and turn each comment into a task,Almukhammed,Must,all,Sprint 1,—,"docs/10 has date, channel, reply; every comment has an owner"
+PB-02,DIP-30,"Prepare Fitzpatrick 17k and DDI: access terms, label mapping, exclusion list",Arman,Must,NFR-04,Sprint 1,—,Mapping table and image list committed before any prediction is run
+PB-03,DIP-45,"Compliance file: Law 94-V, AI Law risk class, privacy notice text",Sultan,Must,"NFR-08, NFR-09",Sprint 1,PB-01,"TC-37, TC-38"
+PB-04,DIP-46,"CI: backend, ML and Flutter tests plus linters on every pull request",Sultan,Should,NFR-07,Sprint 1,—,A pull request with a failing test cannot be merged
+PB-05,DIP-36,Native-speaker review of KK and RU texts,Almukhammed,Must,"FR-08, NFR-05",Sprint 1,—,Review log in docs/07; no open Must comment
+PB-06,DIP-30,Run the fixed evaluation protocol on clinical photos and by skin tone,Arman,Must,NFR-04,Sprint 2,PB-02,TC-34
+PB-07,DIP-40,"Deploy on a host in Kazakhstan: TLS, secrets, backup and restore test",Sultan,Must,"NFR-02, NFR-08",Sprint 2,PB-03,TC-37; restore from backup shown once
+PB-08,DIP-36,Usability test with 5 adult volunteers,Almukhammed,Must,FR-01…FR-11,Sprint 2,PB-05,TC-36
+PB-09,DIP-47,"Domain adaptation: fine-tune with clinical images, 3 seeds, compare with v0.1",Arman,Should,"NFR-04, FR-15",Sprint 3,PB-06,Report has mean and range over 3 seeds; test split used once
+PB-10,DIP-48,Consent withdrawal and objection to automated processing (API),Sultan,Should,FR-17,Sprint 3,PB-03,TC-35
+PB-11,DIP-40,14-day availability monitoring and load test,Sultan,Should,"NFR-01, NFR-03",Sprint 3,PB-07,Uptime log for 14 days; p95 at 5 parallel users
+PB-12,DIP-41,Fix usability findings; contrast and screen-reader check,Almukhammed,Should,"FR-08, NFR-05",Sprint 3,PB-08,All severity 3–4 findings closed
+PB-13,DIP-49,Input gate for photos that are not a skin lesion,Arman,Should,FR-16,Sprint 4,PB-06,TC-33
+PB-14,DIP-50,"Security review against the control table in docs/06, fixes",Sultan,Must,NFR-06,Sprint 4,PB-07,Checklist signed; no open high finding
+PB-15,DIP-42,"Screens for ""not a skin photo"", consent withdrawal and AI notice",Almukhammed,Should,"FR-16, FR-17, NFR-09",Sprint 4,"PB-10, PB-13","TC-33, TC-35, TC-38 on the UI"
+PB-16,DIP-43,End-to-end test and latency on a physical Android phone,Almukhammed,Must,NFR-01,Sprint 4,PB-07,p95 over ≥ 30 uploads on mobile network recorded
+PB-17,DIP-51,Update model card and evaluation report,Arman,Must,NFR-04,Sprint 4,"PB-06, PB-09",Every number links to a JSON report
+PB-18,DIP-39,"On-device inference: model conversion, size, recall before and after",Arman,Could,"NFR-01, NFR-02",Sprint 5,PB-09,Recall loss and size reported
+PB-19,DIP-39,On-device inference: Flutter integration on one mid-range phone,Almukhammed,Could,"NFR-01, NFR-02",Sprint 5,PB-18,Prediction equals server result within 0.01
+PB-20,DIP-44,Signed release APK,Almukhammed,Should,NFR-07,Sprint 5,PB-15,APK installs on a clean phone
+PB-21,DIP-52,"Release: README, deployment guide, changelog, tag",Sultan,Must,NFR-07,Sprint 5,PB-14,New machine starts the system from the guide
+PB-22,DIP-53,"Final report, slides, demo rehearsal (all three members)",Team,Must,all,Closing week,PB-21,Rehearsal done twice; each member explains own module

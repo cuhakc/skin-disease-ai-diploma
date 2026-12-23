@@ -2,6 +2,8 @@
 
 **Status (December 2026):** updated for the readiness stage. YouTrack project: https://cuhakc.youtrack.cloud/projects/DIP (Kanban). Readiness-stage tasks are listed below with their Git IDs DIP-14…DIP-35 (used in branches and commits); in YouTrack they are **DIP-19…DIP-40** (YouTrack ID = Git ID + 5, full mapping in `docs/youtrack/README.md`).
 
+**PA2 (22 December 2026):** the current backlog, effort estimate, sprint plan and risk register are in `docs/pa2/`. They replace the risk table and the open dates below; moving DIP-34 (YouTrack DIP-39) from 15 February to 7 March 2027 is proposed and has to be confirmed by Arman. New tasks have YouTrack numbers DIP-41…DIP-53.
+
 **Assessment use:** Git and YouTrack workflow, responsibilities, milestones, risks, dependencies, and supervision evidence.
 
 ## Tools
