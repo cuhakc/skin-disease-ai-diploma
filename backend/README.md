@@ -22,7 +22,7 @@ backend/
 │   └── routers/           # health, auth, users, classes, diagnoses
 ├── alembic/               # migrations (0001 initial schema)
 ├── scripts/measure_latency.py   # NFR-01 measurement
-├── tests/                 # pytest: 37 tests
+├── tests/                 # pytest: 44 tests
 ├── Dockerfile
 └── requirements*.txt
 ```
