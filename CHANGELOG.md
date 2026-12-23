@@ -1,5 +1,10 @@
 # Changelog
 
+## pa2 — December 2026
+
+- Requirements v1.1 (FR-16, FR-17, NFR-08, NFR-09), backlog, effort estimate, sprint plan, risk register, standards check, evaluation protocol (`docs/pa2/`); ADR records (`docs/adr/`).
+- Seven tests of the real ONNX model; use-case diagram updated to the implemented system.
+
 ## v0.2.0-readiness — December 2026 (readiness pre-defence)
 
 ### Added
