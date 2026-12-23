@@ -160,6 +160,13 @@ TODO(team): distinguish “works as decision support demo” from any clinical c
 | TC-28 | — (session) | stored token expired on app start | token removed; sign-in screen | as expected | widget `expired token on start falls back to sign-in` |
 | TC-29 | NFR-04 | committed split files | 10,015 images; no lesion in two subsets | as expected | `ml/tests/test_ml.py::test_committed_split_files_have_no_lesion_overlap` |
 | TC-30 | NFR-04 | training vs server preprocessing | max difference < 0.05 per pixel after normalisation; ONNX vs PyTorch probability difference reported by the exporter | as expected | `test_eval_transform_matches_backend_numpy_preprocessing`; `ml/reports/export_report.json` |
+| TC-32 | FR-03, FR-04, FR-15, NFR-01 | **PA2, 22 Dec 2026:** real ONNX model instead of the mock | checksum and class order match; valid, deterministic distribution; missing model or class mismatch detected; upload returns a consistent result | as expected | `test_onnx_engine.py` (7 tests) |
+
+### PA2 run, 22 December 2026
+
+Backend 44/44 on SQLite and PostgreSQL 16, coverage 97 % (`OnnxEngine` 100 %, before 30 %); ML 8/8; ruff clean. Flutter tests were not repeated. Latency: 30 sequential requests, 1.5 MB synthetic 4000×3000 JPEG, loopback, 2 vCPU, SQLite: median 0.162 s, p95 0.178 s, max 0.221 s.
+
+Planned: TC-33 (FR-16), TC-34 (NFR-04 on clinical photos), TC-35 (FR-17), TC-36 (usability), TC-37 (NFR-08), TC-38 (NFR-09). Protocol for TC-34: `docs/pa2/evaluation-protocol.md`.
 
 Not automated yet: end-to-end test on a physical phone (manual demo, see `docs/12`), usability test (DIP-31), availability over time (DIP-35).
 
