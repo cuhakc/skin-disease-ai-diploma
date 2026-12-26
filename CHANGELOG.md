@@ -1,5 +1,11 @@
 # Changelog
 
+## mtr — unreleased
+
+- CI for backend (SQLite, PostgreSQL), ML and mobile tests.
+- Demo start for macOS, automatic check of the core scenario, progress metrics (PV, EV, AC, burndown).
+- Updated risk register and demo script (`docs/mtr/`).
+
 ## pa2 — December 2026
 
 - Requirements v1.1 (FR-16, FR-17, NFR-08, NFR-09), backlog, effort estimate, sprint plan, risk register, standards check, evaluation protocol (`docs/pa2/`); ADR records (`docs/adr/`).

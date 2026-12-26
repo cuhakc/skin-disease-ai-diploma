@@ -18,6 +18,7 @@ Analysis, design, verification and management documents. IEEE citation style; no
 | [11-ai-usage.md](11-ai-usage.md) | Disclosure of AI tool use | Dec 2026 |
 | [12-readiness-report.md](12-readiness-report.md) | Readiness pre-defence report | Dec 2026 |
 | [pa2/](pa2/) | PA2: backlog, effort, sprint plan, risks, standards, evaluation protocol | PA2 |
+| [mtr/](mtr/) | Midterm review: demo script, progress log, burndown, risk register | MTR |
 | [adr/](adr/) | Architecture decision records | PA2 |
 | [ai-log.md](ai-log.md) | Key AI prompts | PA2 |
 | [deployment.md](deployment.md) | Deployment guide | Dec 2026 |
