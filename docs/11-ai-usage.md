@@ -40,3 +40,11 @@ The team members remain responsible for the content, correctness and justificati
 | To be checked by the team | Every estimate, probability, cost and new requirement; each owner confirms own items before submission |
 
 Key prompts: `docs/ai-log.md`.
+
+## MTR, 23–26 December 2026
+
+| Item | Value |
+|------|-------|
+| Tool | Claude (Anthropic), model Claude Opus 5.6, Claude app with a code workspace |
+| Used for | Drafting the progress report; `scripts/demo_check.py`, `scripts/run_demo_mac.command`, `scripts/progress_metrics.py`, `.github/workflows/ci.yml`; running tests; proposing risk changes; practice questions for the oral review |
+| Not used for | Answers during the review |
